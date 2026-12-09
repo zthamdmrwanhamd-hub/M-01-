@@ -226,6 +226,9 @@ function checkPrayerAlerts(){
  }
 }
 setInterval(checkPrayerAlerts,15000);
+ if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js");
+ }
 </script>
 </body>
 </html>
