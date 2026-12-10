@@ -304,5 +304,84 @@ if("serviceWorker" in navigator){
  });
 }
 </script>
+
+<div id="weatherVoice" style="margin:15px auto;text-align:center">
+  <button id="askWeather" style="padding:14px 22px;border:0;border-radius:14px;background:#168cff;color:white;font-size:17px">
+    🎤 اسأل M-01 عن الطقس
+  </button>
+  <p id="weatherVoiceStatus">اضغط واسألني عن الجو</p>
+</div>
+
+<script>
+(function(){
+  const btn = document.getElementById("askWeather");
+  const status = document.getElementById("weatherVoiceStatus");
+  const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!Speech) {
+    status.textContent = "المتصفح لا يدعم الاستماع الصوتي. جرّب Chrome.";
+    return;
+  }
+
+  const recognition = new Speech();
+  recognition.lang = "ar-SA";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  function speak(text) {
+    speechSynthesis.cancel();
+    const msg = new SpeechSynthesisUtterance(text);
+    msg.lang = "ar-SA";
+    msg.rate = 1;
+    speechSynthesis.speak(msg);
+    status.textContent = text;
+  }
+
+  function answerWeather(question) {
+    const q = question.toLowerCase();
+
+    if (!q.includes("جو") && !q.includes("طقس") &&
+        !q.includes("حرارة") && !q.includes("تمطر") &&
+        !q.includes("مطر") && !q.includes("برد") &&
+        !q.includes("رياح") && !q.includes("الجو")) {
+      speak("أنا دلوقتي متخصص في الطقس. اسألني عن الجو.");
+      return;
+    }
+
+    const weather = document.getElementById("weather");
+    const data = weather ? weather.textContent.trim() : "";
+
+    if (!data || data.includes("في انتظار")) {
+      speak("لسه مستني بيانات الطقس. جرّب تاني بعد شوية.");
+      return;
+    }
+
+    speak("الطقس عندك حاليا: " + data);
+  }
+
+  btn.addEventListener("click", function(){
+    try {
+      status.textContent = "بسمعك... اتكلم دلوقتي";
+      recognition.start();
+    } catch(e) {
+      status.textContent = "استنى لحظة واضغط تاني.";
+    }
+  });
+
+  recognition.onresult = function(event) {
+    const question = event.results[0][0].transcript;
+    status.textContent = "سمعتك: " + question;
+    answerWeather(question);
+  };
+
+  recognition.onerror = function() {
+    status.textContent = "ما سمعتكش كويس. جرّب تاني.";
+  };
+
+  recognition.onend = function() {
+    btn.disabled = false;
+  };
+})();
+</script>
 </body>
 </html>
