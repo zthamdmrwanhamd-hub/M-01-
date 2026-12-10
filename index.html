@@ -23,7 +23,10 @@ p{line-height:1.8}
 <body>
 
 <h1>M-01 🤖</h1>
-<div class="face"><div class="eye"></div><div class="eye"></div></div>
+<div class="face">
+<div class="eye"></div>
+<div class="eye"></div>
+</div>
 <div class="mouth"></div>
 
 <div class="card">
@@ -62,13 +65,18 @@ p{line-height:1.8}
 <script>
 let prayerTimes={};
 let notificationReady=false;
+let swRegistration=null;
 
 function updateClock(){
  const now=new Date();
  document.getElementById("clock").textContent=
- now.toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true});
+ now.toLocaleTimeString("ar-EG",{
+ hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true
+ });
  document.getElementById("date").textContent=
- now.toLocaleDateString("ar-EG",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+ now.toLocaleDateString("ar-EG",{
+ weekday:"long",year:"numeric",month:"long",day:"numeric"
+ });
 }
 updateClock();
 setInterval(updateClock,1000);
@@ -121,6 +129,7 @@ async function loadWeather(lat,lon){
  const c=data.current;
  const hour=new Date(c.time).getHours();
  const chance=data.hourly.precipitation_probability[hour];
+
  document.getElementById("temp").textContent=Math.round(c.temperature_2m)+"°";
  document.getElementById("feels").textContent="المحسوسة: "+Math.round(c.apparent_temperature)+"°";
  document.getElementById("weather").textContent=weatherText(c.weather_code);
@@ -151,7 +160,14 @@ async function loadPrayers(lat,lon){
  if(!res.ok)throw new Error();
  const data=await res.json();
  const t=data.data.timings;
- const names=[["الفجر","Fajr"],["الشروق","Sunrise"],["الظهر","Dhuhr"],["العصر","Asr"],["المغرب","Maghrib"],["العشاء","Isha"]];
+ const names=[
+ ["الفجر","Fajr"],
+ ["الشروق","Sunrise"],
+ ["الظهر","Dhuhr"],
+ ["العصر","Asr"],
+ ["المغرب","Maghrib"],
+ ["العشاء","Isha"]
+ ];
  prayerTimes={};
  names.forEach(item=>prayerTimes[item[0]]=t[item[1]].substring(0,5));
  box.innerHTML=names.map(item=>item[0]+": "+formatPrayerTime(t[item[1]])).join("<br>");
@@ -164,71 +180,129 @@ async function loadPrayers(lat,lon){
 
 async function enableNotifications(){
  const status=document.getElementById("notificationStatus");
+
  if(!("Notification" in window)){
  status.textContent="المتصفح لا يدعم الإشعارات";
  return;
  }
+
+ if(!("serviceWorker" in navigator)){
+ status.textContent="المتصفح لا يدعم خدمة الإشعارات";
+ return;
+ }
+
  try{
  const permission=await Notification.requestPermission();
- if(permission==="granted"){
- notificationReady=true;
- status.textContent="تم تفعيل التنبيهات طالما الصفحة مفتوحة ✅";
- }else{
+
+ if(permission!=="granted"){
+ notificationReady=false;
  status.textContent="لم يتم السماح بالإشعارات";
+ return;
  }
+
+ await navigator.serviceWorker.register("./sw.js");
+ swRegistration=await navigator.serviceWorker.ready;
+ notificationReady=true;
+
+ status.textContent="تم تفعيل التنبيهات طالما الصفحة مفتوحة ✅";
+
  }catch(e){
+ notificationReady=false;
  status.textContent="تعذر تفعيل الإشعارات";
+ console.error(e);
  }
 }
 
-function testNotification(){
+async function testNotification(){
+ const status=document.getElementById("notificationStatus");
+
  if(!("Notification" in window)){
- document.getElementById("notificationStatus").textContent="المتصفح لا يدعم الإشعارات";
+ status.textContent="المتصفح لا يدعم الإشعارات";
  return;
  }
+
  if(Notification.permission!=="granted"){
- document.getElementById("notificationStatus").textContent="فعّل التنبيهات الأول";
+ status.textContent="فعّل التنبيهات الأول";
  return;
  }
+
  try{
- new Notification("M-01 🤖",{body:"ده إشعار تجريبي! تنبيهات الصلاة جاهزة للاختبار 🕌"});
- document.getElementById("notificationStatus").textContent="تم إرسال الإشعار التجريبي";
+ if(!swRegistration){
+ swRegistration=await navigator.serviceWorker.ready;
+ }
+
+ await swRegistration.showNotification("M-01 🤖",{
+ body:"ده إشعار تجريبي! تنبيهات الصلاة جاهزة للاختبار 🕌",
+ vibrate:[200,100,200]
+ });
+
+ status.textContent="تم إرسال الإشعار التجريبي";
+
  }catch(e){
- document.getElementById("notificationStatus").textContent="تعذر إرسال الإشعار";
+ status.textContent="تعذر إرسال الإشعار";
+ console.error(e);
  }
 }
 
-function sendPrayerNotification(title,message,key){
+async function sendPrayerNotification(title,message,key){
  if(!notificationReady)return;
+ if(Notification.permission!=="granted")return;
+
  const today=new Date().toLocaleDateString("en-CA");
  const storageKey="M01_"+today+"_"+key;
+
  if(localStorage.getItem(storageKey))return;
+
  try{
- new Notification(title,{body:message});
+ if(!swRegistration){
+ swRegistration=await navigator.serviceWorker.ready;
+ }
+
+ await swRegistration.showNotification(title,{
+ body:message,
+ vibrate:[200,100,200]
+ });
+
  localStorage.setItem(storageKey,"sent");
- }catch(e){}
+
+ }catch(e){
+ console.error("Prayer notification error:",e);
+ }
 }
 
 function checkPrayerAlerts(){
  if(!notificationReady||Object.keys(prayerTimes).length===0)return;
+
  const now=new Date();
  const current=now.getHours()*60+now.getMinutes();
+
  for(const [name,time] of Object.entries(prayerTimes)){
  if(name==="الشروق")continue;
+
  const parts=time.split(":");
  const prayerMinute=Number(parts[0])*60+Number(parts[1]);
+
  if(current===prayerMinute-10){
  sendPrayerNotification("M-01 🕌","فاضل 10 دقايق على صلاة "+name,name+"_before");
  }
+
  if(current===prayerMinute){
  sendPrayerNotification("M-01 🕌","دخل وقت صلاة "+name+"، يلا نصلي",name+"_time");
  }
  }
 }
+
 setInterval(checkPrayerAlerts,15000);
- if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("./sw.js");
- }
+
+if("serviceWorker" in navigator){
+ navigator.serviceWorker.register("./sw.js")
+ .then(registration=>{
+ swRegistration=registration;
+ })
+ .catch(error=>{
+ console.error("Service Worker error:",error);
+ });
+}
 </script>
 </body>
 </html>
