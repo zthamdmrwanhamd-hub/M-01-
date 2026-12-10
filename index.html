@@ -395,7 +395,8 @@ answerWeather(question);
     speechSynthesis.speak(voice);
   }
 
-  function wakeUp() {
+function wakeUp() {
+    if (!sleeping) return;
     sleeping = false;
     deepSleep = false;
     knocks = 0;
