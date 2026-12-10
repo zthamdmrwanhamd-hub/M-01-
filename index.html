@@ -2,418 +2,331 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
- <link rel="manifest" href="./manifest.json">
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>M-01</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050816">
+<title>M-01 Robot</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#000;color:white;font-family:Arial;text-align:center;padding:12px}
-h1{color:#08aaff}
-.face{height:150px;display:flex;align-items:center;justify-content:center;gap:45px}
-.eye{width:52px;height:70px;background:#08aaff;border-radius:50%;box-shadow:0 0 25px #08aaff;animation:blink 5s infinite}
-@keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
-.mouth{width:85px;height:30px;border-bottom:7px solid #08aaff;border-radius:50%;margin:-5px auto 20px}
-.card{background:#151515;border:1px solid #333;border-radius:16px;padding:15px;margin:12px auto;max-width:450px}
-.big{font-size:34px;color:#08aaff}
-button{background:#078bd2;color:white;border:0;border-radius:12px;padding:13px 18px;font-size:16px;margin:6px}
-p{line-height:1.8}
-.small{color:#aaa;font-size:13px}
+body{
+  margin:0;
+  min-height:100vh;
+  background:#050816;
+  color:#fff;
+  font-family:Arial,sans-serif;
+  text-align:center;
+  padding:20px 14px 35px;
+}
+h1{color:#42baff;margin:10px 0 5px}
+#clock{font-size:25px;margin:12px}
+#date{color:#aab7d4;margin-bottom:20px}
+.robot{
+  width:230px;height:155px;
+  margin:15px auto 22px;
+  border:3px solid #174c91;
+  border-radius:45% 45% 38% 38%;
+  background:#080e20;
+  box-shadow:0 0 30px #087bff55;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:35px;
+  position:relative;
+}
+.eye{
+  width:43px;height:53px;
+  border-radius:50%;
+  background:#24aaff;
+  box-shadow:0 0 22px #168cff;
+  animation:blink 5s infinite;
+}
+@keyframes blink{
+  0%,45%,48%,100%{transform:scaleY(1)}
+  46%,47%{transform:scaleY(.08)}
+}
+.mouth{
+  position:absolute;
+  bottom:22px;
+  width:38px;height:9px;
+  border-radius:20px;
+  background:#36aaff;
+}
+.panel{
+  max-width:440px;
+  margin:15px auto;
+  padding:17px;
+  border:1px solid #183b68;
+  border-radius:18px;
+  background:#0b1428;
+}
+button,input{
+  width:100%;
+  padding:13px;
+  margin:7px 0;
+  border:0;
+  border-radius:12px;
+  font-size:16px;
+}
+button{
+  background:#087fe5;
+  color:white;
+  font-weight:bold;
+}
+button:active{background:#0756a0}
+input{
+  background:#fff;
+  color:#111;
+  text-align:center;
+}
+.info{
+  color:#d9eaff;
+  line-height:1.9;
+  font-size:17px;
+}
+#status{color:#ffcf70;min-height:28px}
+.small{color:#91a5c8;font-size:13px}
 </style>
 </head>
 <body>
 
-<h1>M-01 🤖</h1>
-<div class="face">
-<div class="eye"></div>
-<div class="eye"></div>
-</div>
-<div class="mouth"></div>
+<h1>M-01</h1>
+<div class="small">روبوتك الذكي</div>
 
-<div class="card">
-<div class="big" id="clock">--:--</div>
-<p id="date"></p>
+<div class="robot">
+  <div class="eye"></div>
+  <div class="eye"></div>
+  <div class="mouth"></div>
 </div>
 
-<div class="card">
-<h3>🕌 مواقيت الصلاة</h3>
-<p id="city">المدينة: لم يتم تحديدها</p>
-<p id="prayers">اضغط تحديد الموقع</p>
-<p id="nextPrayer"></p>
+<div id="clock">--:--:--</div>
+<div id="date">---</div>
+
+<div class="panel">
+  <h2>الطقس</h2>
+  <div id="location" class="info">الموقع لم يتحدد بعد</div>
+  <div id="temp" class="info">درجة الحرارة: --</div>
+  <div id="weather" class="info">حالة الجو: في انتظار الموقع</div>
+  <div id="feels" class="info">المحسوسة: --</div>
+  <div id="humidity" class="info">الرطوبة: --</div>
+  <div id="wind" class="info">سرعة الرياح: --</div>
+  <div id="status">اضغط على تحديد موقعي لبدء فحص الطقس</div>
+  <button id="locationBtn">تحديد موقعي</button>
+  <input id="cityInput" placeholder="أو اكتب اسم المدينة">
+  <button id="cityBtn">عرض طقس المدينة</button>
 </div>
 
-<div class="card">
-<h3>🌤️ الطقس الآن</h3>
-<div class="big" id="temp">--°</div>
-<p id="feels">المحسوسة: --°</p>
-<p id="weather">في انتظار الموقع</p>
-<p id="humidity">الرطوبة: --</p>
-<p id="rain">احتمال المطر: --</p>
-<p id="wind">الرياح: --</p>
+<div class="panel">
+  <h2>اتكلم مع M-01</h2>
+  <div class="info">اسأله عن الجو أو درجة الحرارة.</div>
+  <button id="voiceBtn">🎤 اسأل M-01 عن الطقس</button>
+  <div id="voiceStatus" class="small"></div>
 </div>
-
-<div class="card">
-<h3>🔔 تنبيهات الصلاة</h3>
-<p id="notificationStatus">التنبيهات غير مفعّلة</p>
-<button onclick="enableNotifications()">تفعيل تنبيهات الصلاة</button>
-<button onclick="testNotification()">اختبار الإشعار</button>
-<p class="small">تنبيه قبل الصلاة بـ10 دقائق وعند دخول الوقت. لازم الصفحة تفضل مفتوحة.</p>
-</div>
-
-<button onclick="getLocation()">📍 تحديد الموقع</button>
-<p id="status">اضغط الزر لتحميل البيانات</p>
 
 <script>
-let prayerTimes={};
-let notificationReady=false;
-let swRegistration=null;
+const $ = id => document.getElementById(id);
 
 function updateClock(){
- const now=new Date();
- document.getElementById("clock").textContent=
- now.toLocaleTimeString("ar-EG",{
- hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true
- });
- document.getElementById("date").textContent=
- now.toLocaleDateString("ar-EG",{
- weekday:"long",year:"numeric",month:"long",day:"numeric"
- });
+  const now = new Date();
+  $("clock").textContent = now.toLocaleTimeString("ar-EG");
+  $("date").textContent = now.toLocaleDateString("ar-EG",{
+    weekday:"long",year:"numeric",month:"long",day:"numeric"
+  });
 }
 updateClock();
 setInterval(updateClock,1000);
 
-function formatPrayerTime(time){
- const parts=time.split(":");
- let hour=Number(parts[0]);
- const minute=parts[1];
- const period=hour>=12?"مساءً":"صباحًا";
- hour=hour%12||12;
- return String(hour).padStart(2,"0")+":"+minute+" "+period;
+let weatherData = null;
+
+function speak(text){
+  if(!("speechSynthesis" in window)){
+    $("voiceStatus").textContent = "الصوت غير مدعوم في المتصفح.";
+    return;
+  }
+  speechSynthesis.cancel();
+  const msg = new SpeechSynthesisUtterance(text);
+  msg.lang = "ar-SA";
+  msg.rate = 0.9;
+  speechSynthesis.speak(msg);
+}
+
+function weatherDescription(code){
+  if(code === 0) return "الجو صافي";
+  if([1,2,3].includes(code)) return "الجو فيه سحب";
+  if([45,48].includes(code)) return "فيه شبورة";
+  if([51,53,55,56,57].includes(code)) return "فيه رذاذ";
+  if([61,63,65,66,67,80,81,82].includes(code)) return "فيه أمطار";
+  if([71,73,75,77,85,86].includes(code)) return "فيه تلج";
+  if([95,96,99].includes(code)) return "فيه عواصف رعدية";
+  return "حالة الجو غير معروفة";
+}
+
+async function loadWeather(lat,lon,name){
+  $("status").textContent = "بجيب بيانات الطقس...";
+  $("location").textContent = "الموقع: " + name;
+
+  try{
+    const url =
+      "https://api.open-meteo.com/v1/forecast?latitude=" +
+      lat + "&longitude=" + lon +
+      "&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code" +
+      "&timezone=auto";
+
+    const response = await fetch(url);
+    if(!response.ok) throw new Error("weather");
+
+    const data = await response.json();
+    if(!data.current) throw new Error("data");
+
+    const c = data.current;
+    weatherData = {
+      temp: Math.round(c.temperature_2m),
+      feels: Math.round(c.apparent_temperature),
+      humidity: c.relative_humidity_2m,
+      wind: c.wind_speed_10m,
+      weather: weatherDescription(c.weather_code)
+    };
+
+    $("temp").textContent = "درجة الحرارة: " + weatherData.temp + "°";
+    $("weather").textContent = "حالة الجو: " + weatherData.weather;
+    $("feels").textContent = "المحسوسة: " + weatherData.feels + "°";
+    $("humidity").textContent = "الرطوبة: " + weatherData.humidity + "%";
+    $("wind").textContent = "سرعة الرياح: " + weatherData.wind + " كم/س";
+    $("status").textContent = "تم تحديث الطقس بنجاح";
+  }catch(error){
+    $("status").textContent = "مش قادر أجيب الطقس. اتأكد من الإنترنت وحاول تاني.";
+  }
 }
 
 function getLocation(){
- const status=document.getElementById("status");
- if(!navigator.geolocation){
- status.textContent="المتصفح لا يدعم تحديد الموقع";
- return;
- }
- status.textContent="جاري تحديد الموقع...";
- navigator.geolocation.getCurrentPosition(pos=>{
- const lat=pos.coords.latitude,lon=pos.coords.longitude;
- status.textContent="تم تحديد الموقع، جاري التحميل...";
- loadPrayers(lat,lon);
- loadWeather(lat,lon);
- loadCity(lat,lon);
- },()=>{
- status.textContent="اسمح بإذن الموقع وحاول تاني";
- },{enableHighAccuracy:true,timeout:20000});
+  if(!navigator.geolocation){
+    $("status").textContent = "المتصفح لا يدعم تحديد الموقع.";
+    return;
+  }
+
+  $("status").textContent = "جاري تحديد موقعك...";
+  navigator.geolocation.getCurrentPosition(
+    position => {
+      const lat = position.coords.latitude;
+      const lon = position.coords.longitude;
+      loadWeather(lat,lon,"موقعك الحالي");
+    },
+    error => {
+      if(error.code === 1){
+        $("status").textContent = "إذن الموقع مرفوض. راجع إذن الموقع في Chrome.";
+      }else if(error.code === 2){
+        $("status").textContent = "الموقع غير متاح. شغّل خدمة الموقع في الهاتف.";
+      }else if(error.code === 3){
+        $("status").textContent = "تحديد الموقع اتأخر. حاول مرة تانية.";
+      }else{
+        $("status").textContent = "حصل خطأ في تحديد الموقع.";
+      }
+    },
+    {enableHighAccuracy:true,timeout:20000,maximumAge:60000}
+  );
 }
 
-async function loadCity(lat,lon){
- try{
- const url=`https://geocoding-api.open-meteo.com/v1/reverse?latitude=${lat}&longitude=${lon}&language=ar&format=json`;
- const res=await fetch(url);
- const data=await res.json();
- document.getElementById("city").textContent=
- "المدينة: "+(data.results?.[0]?.name||"تم تحديد الموقع");
- }catch(e){
- document.getElementById("city").textContent="تم تحديد الموقع";
- }
+async function searchCity(){
+  const city = $("cityInput").value.trim();
+  if(!city){
+    $("status").textContent = "اكتب اسم المدينة الأول.";
+    return;
+  }
+
+  $("status").textContent = "بدور على المدينة...";
+  try{
+    const url = "https://geocoding-api.open-meteo.com/v1/search?name=" +
+      encodeURIComponent(city) + "&count=1&language=ar&format=json";
+
+    const response = await fetch(url);
+    const data = await response.json();
+
+    if(!data.results || !data.results.length){
+      $("status").textContent = "مش لاقي المدينة. جرّب اسم تاني.";
+      return;
+    }
+
+    const place = data.results[0];
+    loadWeather(
+      place.latitude,
+      place.longitude,
+      [place.name,place.country].filter(Boolean).join("، ")
+    );
+  }catch(error){
+    $("status").textContent = "حصلت مشكلة في البحث عن المدينة.";
+  }
 }
-function answerWeather(question) {
+
+function answerWeather(question){
   const q = question.toLowerCase();
 
-  const weatherWords = [
-    "جو", "طقس", "حرارة", "تمطر", "مطر",
-    "برد", "رياح", "درجة", "الدنيا",
-    "الشمس", "حر", "سقعة", "هوا"
+  const words = [
+    "جو","طقس","حرارة","تمطر","مطر","برد","رياح",
+    "درجة","الدنيا","الشمس","حر","سقعة","هوا",
+    "الرطوبة","الطقس"
   ];
 
-  if (!weatherWords.some(word => q.includes(word))) {
+  if(!words.some(word => q.includes(word))){
     speak("أنا دلوقتي متخصص في الطقس. اسألني عن الجو أو الحرارة.");
     return;
   }
 
-  const tempEl = document.getElementById("temp");
-  const weatherEl = document.getElementById("weather");
-  const feelsEl = document.getElementById("feels");
-
-  const temp = tempEl ? tempEl.textContent.trim() : "";
-  const weather = weatherEl ? weatherEl.textContent.trim() : "";
-  const feels = feelsEl ? feelsEl.textContent.trim() : "";
-
-  if (!temp || temp === "--" || temp.includes("في انتظار")) {
-    speak("لسه درجة الحرارة مش ظاهرة عندي. جرّب تاني بعد شوية.");
+  if(!weatherData){
+    speak("لسه معنديش بيانات الطقس. اضغط على تحديد موقعي الأول.");
     return;
   }
 
   speak(
-    "درجة الحرارة حاليا " + temp +
-    ". حالة الجو: " + weather +
-    (feels ? ". " + feels : "")
+    "درجة الحرارة حاليا " + weatherData.temp +
+    " درجة. " + weatherData.weather +
+    ". الحرارة المحسوسة " + weatherData.feels +
+    " درجة. الرطوبة " + weatherData.humidity +
+    " في المية. سرعة الرياح " + weatherData.wind +
+    " كيلومتر في الساعة."
   );
- }
-
- document.getElementById("weather").textContent="تعذر تحميل الطقس";
- }
 }
 
-function weatherText(code){
- if(code===0)return "سماء صافية ☀️";
- if([1,2,3].includes(code))return "غائم ☁️";
- if([45,48].includes(code))return "شبورة 🌫️";
- if([51,53,55,61,63,65,80,81,82].includes(code))return "أمطار 🌧️";
- if([71,73,75,77,85,86].includes(code))return "ثلوج ❄️";
- if([95,96,99].includes(code))return "عواصف رعدية ⛈️";
- return "حالة جو متغيرة";
-}
+$("locationBtn").addEventListener("click",getLocation);
+$("cityBtn").addEventListener("click",searchCity);
 
-async function loadPrayers(lat,lon){
- const box=document.getElementById("prayers");
- box.textContent="جاري تحميل مواقيت الصلاة...";
- try{
- const url=`https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lon}&method=4`;
- const res=await fetch(url);
- if(!res.ok)throw new Error();
- const data=await res.json();
- const t=data.data.timings;
- const names=[
- ["الفجر","Fajr"],
- ["الشروق","Sunrise"],
- ["الظهر","Dhuhr"],
- ["العصر","Asr"],
- ["المغرب","Maghrib"],
- ["العشاء","Isha"]
- ];
- prayerTimes={};
- names.forEach(item=>prayerTimes[item[0]]=t[item[1]].substring(0,5));
- box.innerHTML=names.map(item=>item[0]+": "+formatPrayerTime(t[item[1]])).join("<br>");
- document.getElementById("nextPrayer").textContent="تم تحميل مواقيت الصلاة";
- document.getElementById("status").textContent="تم تحميل البيانات بنجاح";
- }catch(e){
- box.textContent="تعذر تحميل مواقيت الصلاة";
- }
-}
+const SpeechRecognition =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
 
-async function enableNotifications(){
- const status=document.getElementById("notificationStatus");
-
- if(!("Notification" in window)){
- status.textContent="المتصفح لا يدعم الإشعارات";
- return;
- }
-
- if(!("serviceWorker" in navigator)){
- status.textContent="المتصفح لا يدعم خدمة الإشعارات";
- return;
- }
-
- try{
- const permission=await Notification.requestPermission();
-
- if(permission!=="granted"){
- notificationReady=false;
- status.textContent="لم يتم السماح بالإشعارات";
- return;
- }
-
- await navigator.serviceWorker.register("./sw.js");
- swRegistration=await navigator.serviceWorker.ready;
- notificationReady=true;
-
- status.textContent="تم تفعيل التنبيهات طالما الصفحة مفتوحة ✅";
-
- }catch(e){
- notificationReady=false;
- status.textContent="تعذر تفعيل الإشعارات";
- console.error(e);
- }
-}
-
-async function testNotification(){
- const status=document.getElementById("notificationStatus");
-
- if(!("Notification" in window)){
- status.textContent="المتصفح لا يدعم الإشعارات";
- return;
- }
-
- if(Notification.permission!=="granted"){
- status.textContent="فعّل التنبيهات الأول";
- return;
- }
-
- try{
- if(!swRegistration){
- swRegistration=await navigator.serviceWorker.ready;
- }
-
- await swRegistration.showNotification("M-01 🤖",{
- body:"ده إشعار تجريبي! تنبيهات الصلاة جاهزة للاختبار 🕌",
- vibrate:[200,100,200]
- });
-
- status.textContent="تم إرسال الإشعار التجريبي";
-
- }catch(e){
- status.textContent="تعذر إرسال الإشعار";
- console.error(e);
- }
-}
-
-async function sendPrayerNotification(title,message,key){
- if(!notificationReady)return;
- if(Notification.permission!=="granted")return;
-
- const today=new Date().toLocaleDateString("en-CA");
- const storageKey="M01_"+today+"_"+key;
-
- if(localStorage.getItem(storageKey))return;
-
- try{
- if(!swRegistration){
- swRegistration=await navigator.serviceWorker.ready;
- }
-
- await swRegistration.showNotification(title,{
- body:message,
- vibrate:[200,100,200]
- });
-
- localStorage.setItem(storageKey,"sent");
-
- }catch(e){
- console.error("Prayer notification error:",e);
- }
-}
-
-function checkPrayerAlerts(){
- if(!notificationReady||Object.keys(prayerTimes).length===0)return;
-
- const now=new Date();
- const current=now.getHours()*60+now.getMinutes();
-
- for(const [name,time] of Object.entries(prayerTimes)){
- if(name==="الشروق")continue;
-
- const parts=time.split(":");
- const prayerMinute=Number(parts[0])*60+Number(parts[1]);
-
- if(current===prayerMinute-10){
- sendPrayerNotification("M-01 🕌","فاضل 10 دقايق على صلاة "+name,name+"_before");
- }
-
- if(current===prayerMinute){
- sendPrayerNotification("M-01 🕌","دخل وقت صلاة "+name+"، يلا نصلي",name+"_time");
- }
- }
-}
-
-setInterval(checkPrayerAlerts,15000);
-
-if("serviceWorker" in navigator){
- navigator.serviceWorker.register("./sw.js")
- .then(registration=>{
- swRegistration=registration;
- })
- .catch(error=>{
- console.error("Service Worker error:",error);
- });
-}
-</script>
-
-<div id="weatherVoice" style="margin:15px auto;text-align:center">
-  <button id="askWeather" style="padding:14px 22px;border:0;border-radius:14px;background:#168cff;color:white;font-size:17px">
-    🎤 اسأل M-01 عن الطقس
-  </button>
-  <p id="weatherVoiceStatus">اضغط واسألني عن الجو</p>
-</div>
-
-<script>
-(function(){
-  const btn = document.getElementById("askWeather");
-  const status = document.getElementById("weatherVoiceStatus");
-  const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-  if (!Speech) {
-    status.textContent = "المتصفح لا يدعم الاستماع الصوتي. جرّب Chrome.";
+$("voiceBtn").addEventListener("click",()=>{
+  if(!SpeechRecognition){
+    $("voiceStatus").textContent =
+      "التعرف على الكلام غير مدعوم هنا. جرّب Chrome.";
     return;
   }
 
-  const recognition = new Speech();
+  const recognition = new SpeechRecognition();
   recognition.lang = "ar-SA";
-  recognition.continuous = false;
   recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
 
-  function speak(text) {
-    speechSynthesis.cancel();
-    const msg = new SpeechSynthesisUtterance(text);
-    msg.lang = "ar-SA";
-    msg.rate = 1;
-    speechSynthesis.speak(msg);
-    status.textContent = text;
-  }
- function answerWeather(question) {
-  const q = question.toLowerCase();
+  $("voiceStatus").textContent = "سامعك، اتكلم...";
+  $("voiceBtn").disabled = true;
 
-  const weatherWords = [
-    "جو", "طقس", "حرارة", "تمطر", "مطر",
-    "برد", "رياح", "درجة", "الجو", "الدنيا",
-    "الشمس", "حر", "سقعة", "هوا"
-  ];
-
-  if (!weatherWords.some(word => q.includes(word))) {
-    speak("أنا دلوقتي متخصص في الطقس. اسألني عن الجو أو الحرارة.");
-    return;
-  }
-
-  const weather = document.getElementById("weather");
-  const raw = weather ? weather.textContent.trim() : "";
-
-  if (!raw || raw.includes("في انتظار")) {
-    speak("لسه مستني بيانات الطقس. جرّب تاني بعد شوية.");
-    return;
-  }
-
-  const temp = raw.match(/-?\d+(?:\.\d+)?\s*°?\s*(?:C|درجة)?/i);
-
-  if (temp) {
-    speak("درجة الحرارة حاليا " + temp[0] + ". وحالة الجو: " + raw);
-  } else {
-    speak("حالة الجو حاليا: " + raw +
-      ". لكن درجة الحرارة مش ظاهرة عندي.");
-  }
-}
-  btn.addEventListener("click", function(){
-    try {
-      status.textContent = "بسمعك... اتكلم دلوقتي";
-      recognition.start();
-    } catch(e) {
-      status.textContent = "استنى لحظة واضغط تاني.";
-    }
-  });
-
-  recognition.onresult = function(event) {
+  recognition.onresult = event => {
     const question = event.results[0][0].transcript;
-    status.textContent = "سمعتك: " + question;
+    $("voiceStatus").textContent = "إنت قلت: " + question;
     answerWeather(question);
   };
 
-  recognition.onerror = function() {
-    status.textContent = "ما سمعتكش كويس. جرّب تاني.";
+  recognition.onerror = () => {
+    $("voiceStatus").textContent = "ما سمعتكش كويس. جرّب تاني.";
   };
 
-  recognition.onend = function() {
-    btn.disabled = false;
+  recognition.onend = () => {
+    $("voiceBtn").disabled = false;
   };
-})();
+
+  try{
+    recognition.start();
+  }catch(error){
+    $("voiceBtn").disabled = false;
+    $("voiceStatus").textContent = "جرّب تضغط على الزر تاني.";
+  }
+});
 </script>
- <script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js");
-  });
-}
- </script>
 </body>
 </html>
