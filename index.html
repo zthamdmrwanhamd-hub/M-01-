@@ -309,7 +309,23 @@ $("voiceBtn").addEventListener("click",()=>{
   recognition.onresult = event => {
     const question = event.results[0][0].transcript;
     $("voiceStatus").textContent = "إنت قلت: " + question;
-    answerWeather(question);
+    
+const command = question.trim();
+
+if (/اصحى|اصحي|قوم|استيقظ/.test(command)) {
+  window.wakeM01();
+  $("voiceStatus").textContent = "صحيت";
+  return;
+}
+
+if (/نام|روح نام|تصبح على خير/.test(command)) {
+  window.sleepM01();
+  $("voiceStatus").textContent = "داخل أنام";
+  return;
+}
+
+answerWeather(question);
+ 
   };
 
   recognition.onerror = () => {
@@ -327,6 +343,114 @@ $("voiceBtn").addEventListener("click",()=>{
     $("voiceStatus").textContent = "جرّب تضغط على الزر تاني.";
   }
 });
+</script>
+  
+<style>
+.robot.sleeping .eye {
+  height: 5px;
+  transform: scaleY(0.1);
+  background: #168cff;
+}
+.robot.happy .mouth {
+  width: 48px;
+  height: 18px;
+  border-radius: 0 0 30px 30px;
+}
+.robot.sad .mouth {
+  width: 38px;
+  height: 12px;
+  border-radius: 30px 30px 0 0;
+}
+.robot.surprised .mouth {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+#sleepStatus {
+  color: #8dcfff;
+  margin: 12px;
+}
+</style>
+
+<div id="sleepStatus">أنا صاحي ومستنيك</div>
+
+<script>
+(() => {
+  const robot = document.querySelector(".robot");
+  const status = document.getElementById("sleepStatus");
+
+  if (!robot || !status) return;
+
+  let sleeping = false;
+  let deepSleep = false;
+  let knocks = 0;
+  let lastTap = 0;
+  let sleepTimer;
+
+  function say(text) {
+    if (!("speechSynthesis" in window)) return;
+    speechSynthesis.cancel();
+    const voice = new SpeechSynthesisUtterance(text);
+    voice.lang = "ar-SA";
+    speechSynthesis.speak(voice);
+  }
+
+  function wakeUp() {
+    sleeping = false;
+    deepSleep = false;
+    knocks = 0;
+    clearTimeout(sleepTimer);
+    robot.classList.remove("sleeping");
+    status.textContent = "صحيت! صباح الخير";
+    say("صباح الخير! أنا صحيت.");
+  }
+
+  function goToSleep() {
+    sleeping = true;
+    deepSleep = false;
+    knocks = 0;
+    robot.classList.add("sleeping");
+    status.textContent = "أنا بنام... تصبح على خير";
+    say("أنا هنام دلوقتي. تصبح على خير.");
+
+    sleepTimer = setTimeout(() => {
+      if (sleeping) {
+        deepSleep = true;
+        status.textContent = "أنا في نوم عميق... خبط على الشاشة عشان أصحى";
+      }
+    }, 30000);
+  }
+
+  window.wakeM01 = wakeUp;
+  window.sleepM01 = goToSleep;
+
+  document.addEventListener("click", function(event) {
+    if (!sleeping) return;
+    if (event.target.closest("button, input")) return;
+
+    const now = Date.now();
+    if (now - lastTap > 1800) knocks = 0;
+    lastTap = now;
+    knocks++;
+
+    if (!deepSleep || knocks >= 5) {
+      wakeUp();
+    } else {
+      status.textContent = "ممم... لسه نايم. خبط كمان " +
+        (5 - knocks) + " مرات";
+    }
+  });
+
+  document.addEventListener("dblclick", function() {
+    if (!sleeping) {
+      robot.classList.add("happy");
+      status.textContent = "هههه! أنا مبسوط";
+      say("هههه! أنا مبسوط.");
+      setTimeout(() => robot.classList.remove("happy"), 1800);
+    }
+  });
+
+})();
 </script>
 </body>
 </html>
