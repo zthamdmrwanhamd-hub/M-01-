@@ -337,16 +337,17 @@ if("serviceWorker" in navigator){
     speechSynthesis.speak(msg);
     status.textContent = text;
   }
-
-function answerWeather(question) {
+ function answerWeather(question) {
   const q = question.toLowerCase();
 
-  if (!q.includes("جو") && !q.includes("طقس") &&
-      !q.includes("حرارة") && !q.includes("تمطر") &&
-      !q.includes("مطر") && !q.includes("برد") &&
-      !q.includes("رياح") && !q.includes("الجو") &&
-      !q.includes("درجة")) {
-    speak("أنا دلوقتي متخصص في الطقس. اسألني عن الجو.");
+  const weatherWords = [
+    "جو", "طقس", "حرارة", "تمطر", "مطر",
+    "برد", "رياح", "درجة", "الجو", "الدنيا",
+    "الشمس", "حر", "سقعة", "هوا"
+  ];
+
+  if (!weatherWords.some(word => q.includes(word))) {
+    speak("أنا دلوقتي متخصص في الطقس. اسألني عن الجو أو الحرارة.");
     return;
   }
 
@@ -364,7 +365,7 @@ function answerWeather(question) {
     speak("درجة الحرارة حاليا " + temp[0] + ". وحالة الجو: " + raw);
   } else {
     speak("حالة الجو حاليا: " + raw +
-      ". لكن درجة الحرارة مش ظاهرة عندي. محتاجين نراجع عرض الطقس.");
+      ". لكن درجة الحرارة مش ظاهرة عندي.");
   }
 }
   btn.addEventListener("click", function(){
