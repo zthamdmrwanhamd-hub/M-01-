@@ -120,24 +120,40 @@ async function loadCity(lat,lon){
  document.getElementById("city").textContent="تم تحديد الموقع";
  }
 }
+function answerWeather(question) {
+  const q = question.toLowerCase();
 
-async function loadWeather(lat,lon){
- try{
- const url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code&hourly=precipitation_probability&forecast_days=1&timezone=auto`;
- const res=await fetch(url);
- if(!res.ok)throw new Error();
- const data=await res.json();
- const c=data.current;
- const hour=new Date(c.time).getHours();
- const chance=data.hourly.precipitation_probability[hour];
+  const weatherWords = [
+    "جو", "طقس", "حرارة", "تمطر", "مطر",
+    "برد", "رياح", "درجة", "الدنيا",
+    "الشمس", "حر", "سقعة", "هوا"
+  ];
 
- document.getElementById("temp").textContent=Math.round(c.temperature_2m)+"°";
- document.getElementById("feels").textContent="المحسوسة: "+Math.round(c.apparent_temperature)+"°";
- document.getElementById("weather").textContent=weatherText(c.weather_code);
- document.getElementById("humidity").textContent="الرطوبة: "+c.relative_humidity_2m+"%";
- document.getElementById("rain").textContent="احتمال المطر: "+(chance??"--")+"%";
- document.getElementById("wind").textContent="الرياح: "+c.wind_speed_10m+" كم/س";
- }catch(e){
+  if (!weatherWords.some(word => q.includes(word))) {
+    speak("أنا دلوقتي متخصص في الطقس. اسألني عن الجو أو الحرارة.");
+    return;
+  }
+
+  const tempEl = document.getElementById("temp");
+  const weatherEl = document.getElementById("weather");
+  const feelsEl = document.getElementById("feels");
+
+  const temp = tempEl ? tempEl.textContent.trim() : "";
+  const weather = weatherEl ? weatherEl.textContent.trim() : "";
+  const feels = feelsEl ? feelsEl.textContent.trim() : "";
+
+  if (!temp || temp === "--" || temp.includes("في انتظار")) {
+    speak("لسه درجة الحرارة مش ظاهرة عندي. جرّب تاني بعد شوية.");
+    return;
+  }
+
+  speak(
+    "درجة الحرارة حاليا " + temp +
+    ". حالة الجو: " + weather +
+    (feels ? ". " + feels : "")
+  );
+ }
+
  document.getElementById("weather").textContent="تعذر تحميل الطقس";
  }
 }
