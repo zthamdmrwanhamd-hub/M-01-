@@ -337,28 +337,35 @@ if("serviceWorker" in navigator){
     status.textContent = text;
   }
 
-  function answerWeather(question) {
-    const q = question.toLowerCase();
+function answerWeather(question) {
+  const q = question.toLowerCase();
 
-    if (!q.includes("جو") && !q.includes("طقس") &&
-        !q.includes("حرارة") && !q.includes("تمطر") &&
-        !q.includes("مطر") && !q.includes("برد") &&
-        !q.includes("رياح") && !q.includes("الجو")) {
-      speak("أنا دلوقتي متخصص في الطقس. اسألني عن الجو.");
-      return;
-    }
-
-    const weather = document.getElementById("weather");
-    const data = weather ? weather.textContent.trim() : "";
-
-    if (!data || data.includes("في انتظار")) {
-      speak("لسه مستني بيانات الطقس. جرّب تاني بعد شوية.");
-      return;
-    }
-
-    speak("الطقس عندك حاليا: " + data);
+  if (!q.includes("جو") && !q.includes("طقس") &&
+      !q.includes("حرارة") && !q.includes("تمطر") &&
+      !q.includes("مطر") && !q.includes("برد") &&
+      !q.includes("رياح") && !q.includes("الجو") &&
+      !q.includes("درجة")) {
+    speak("أنا دلوقتي متخصص في الطقس. اسألني عن الجو.");
+    return;
   }
 
+  const weather = document.getElementById("weather");
+  const raw = weather ? weather.textContent.trim() : "";
+
+  if (!raw || raw.includes("في انتظار")) {
+    speak("لسه مستني بيانات الطقس. جرّب تاني بعد شوية.");
+    return;
+  }
+
+  const temp = raw.match(/-?\d+(?:\.\d+)?\s*°?\s*(?:C|درجة)?/i);
+
+  if (temp) {
+    speak("درجة الحرارة حاليا " + temp[0] + ". وحالة الجو: " + raw);
+  } else {
+    speak("حالة الجو حاليا: " + raw +
+      ". لكن درجة الحرارة مش ظاهرة عندي. محتاجين نراجع عرض الطقس.");
+  }
+}
   btn.addEventListener("click", function(){
     try {
       status.textContent = "بسمعك... اتكلم دلوقتي";
