@@ -440,14 +440,9 @@ function wakeUp() {
       status.textContent = "ممم... لسه نايم. خبط كمان " +
         (5 - knocks) + " مرات";
     }
-  });
+  })
 
-  document.addEventListener("dblclick", function() {
-    if (!sleeping) {
-      robot.classList.add("happy");
-      status.textContent = "هههه! أنا مبسوط";
-      say("هههه! أنا مبسوط.");
-      setTimeout(() => robot.classList.remove("happy"), 1800);
+  
     }
   });
 
