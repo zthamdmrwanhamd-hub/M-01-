@@ -283,7 +283,27 @@ say(weather+". "+temp);
 return;
 }
 
-say("إنت بتقول إيه؟");
+if(/عامل ايه|عامل إيه|اخبارك|أخبارك/.test(command)){
+say("أنا زي الفل! إنت أخبارك إيه؟");
+return;
+}
+
+if(/اسمك ايه|اسمك إيه|مين انت|مين أنت/.test(command)){
+say("أنا M-01، صاحبك الذكي!");
+return;
+}
+
+if(/بتعمل ايه|بتعمل إيه/.test(command)){
+say("بكلمك ومستني أوامرك!");
+return;
+}
+
+if(/بتحبني|تحبني/.test(command)){
+say("طبعاً يا صاحبي!");
+return;
+}
+
+say("معلش، ممكن تقولها بطريقة تانية؟");
 };
 
 recognition.onerror=function(){
