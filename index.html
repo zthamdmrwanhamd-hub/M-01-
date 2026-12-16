@@ -302,8 +302,23 @@ if(/بتحبني|تحبني/.test(command)){
 say("طبعاً يا صاحبي!");
 return;
 }
+if(/الحمد لله|الحمدلله/.test(command)){
+say("دايمًا يا رب!");
+return;
+}
+
+if(/كويس|تمام|الحمد لله تمام/.test(command)){
+say("ربنا يخليك!");
+return;
+}
+
+if(/شكرا|شكراً/.test(command)){
+say("العفو يا صاحبي!");
+return;
+}
 
 say("معلش، ممكن تقولها بطريقة تانية؟");
+
 };
 
 recognition.onerror=function(){
