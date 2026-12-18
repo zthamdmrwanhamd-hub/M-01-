@@ -332,7 +332,8 @@ say("يلا بينا، نلعب إيه؟");
 return;
 }
 
-say("معلش، ممكن تقولها بطريقة تانية؟");
+showXO();
+say("يلا نلعب XO!"); 
 
 };
 
@@ -346,6 +347,92 @@ $("voiceBtn").disabled=false;
 
 $("voiceBtn").disabled=true;
 recognition.start();
+}
+  let xoBoard = ["","","","","","","","",""];
+let xoActive = false;
+
+function showXO(){
+  xoBoard = ["","","","","","","","",""];
+  xoActive = true;
+
+  const old = document.getElementById("xoGame");
+  if(old) old.remove();
+
+  const game = document.createElement("div");
+  game.id = "xoGame";
+  game.className = "card";
+  game.innerHTML = `
+    <h2>لعبة XO مع M-01</h2>
+    <div id="xoBoard" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div>
+    <div id="xoStatus">اختار خانة وابدأ اللعب!</div>
+    <button onclick="showXO()">لعبة جديدة</button>
+  `;
+
+  document.body.appendChild(game);
+
+  const board = document.getElementById("xoBoard");
+  xoBoard.forEach((value,index)=>{
+    const cell = document.createElement("button");
+    cell.textContent = value;
+    cell.style.height = "75px";
+    cell.onclick = ()=>playXO(index);
+    board.appendChild(cell);
+  });
+}
+
+function playXO(index){
+  if(!xoActive || xoBoard[index]) return;
+
+  xoBoard[index] = "X";
+  updateXO();
+
+  if(checkXO("X")){
+    endXO("كسبت! برافو عليك!");
+    return;
+  }
+
+  if(xoBoard.every(cell=>cell)){
+    endXO("تعادلنا!");
+    return;
+  }
+
+  const empty = xoBoard
+    .map((v,i)=>v===""?i:-1)
+    .filter(i=>i!==-1);
+
+  const choice = empty[Math.floor(Math.random()*empty.length)];
+  xoBoard[choice] = "O";
+  updateXO();
+
+  if(checkXO("O")) endXO("أنا كسبت! نلعب تاني؟");
+  else if(xoBoard.every(cell=>cell)) endXO("تعادلنا!");
+}
+
+function updateXO(){
+  const board = document.getElementById("xoBoard");
+  board.innerHTML = "";
+  xoBoard.forEach((value,index)=>{
+    const cell = document.createElement("button");
+    cell.textContent = value;
+    cell.style.height = "75px";
+    cell.onclick = ()=>playXO(index);
+    board.appendChild(cell);
+  });
+}
+
+function checkXO(player){
+  const wins = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+  return wins.some(line=>line.every(i=>xoBoard[i]===player));
+}
+
+function endXO(message){
+  xoActive = false;
+  document.getElementById("xoStatus").textContent = message;
+  say(message);
 }
 </script>
 </body>
