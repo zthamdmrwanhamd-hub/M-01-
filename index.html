@@ -328,12 +328,34 @@ return;
 }
 
 if(/يلا نلعب|تعالى نلعب|نلعب/.test(command)){
-say("يلا بينا، نلعب إيه؟");
+showGames();
+say("يلا بينا! اختار اللعبة اللي تحبها من الشاشة.");
+return;
+}
+if(/اكس او|إكس أو|xo/.test(command)){
+showXO();
+say("يلا نلعب إكس أو!");
+return;
+}
+if(/حجرة ورقة مقص|حجر ورقة مقص/.test(command)){
+showRPS();
+say("اختار حجرة أو ورقة أو مقص.");
+return;
+}
+if(/نكتة|قول نكتة/.test(command)){
+say("مرة واحد راح للدكتور قاله كل ما أشرب شاي عيني بتوجعني، قاله شيل المعلقة من الكوباية!");
+return;
+}
+if(/احكيلي قصة|احكي قصة|قصة/.test(command)){
+say("كان يا مكان، روبوت صغير اسمه إم صفر واحد، كان نفسه يساعد صاحبه. كل يوم كان بيتعلم حاجة جديدة، ومع الوقت بقى أذكى وأشطر. والنهاية لسه بتتكتب!");
+return;
+}
+if(/زغزغة|بزغزغك/.test(command)){
+say("بطل زغزغة… يا عم خلاص!");
 return;
 }
 
-showXO();
-say("يلا نلعب XO!"); 
+say("معلش، لسه ما فهمتش قصدك. جرب تقول: يلا نلعب، أو قول نكتة."); 
 
 };
 
@@ -347,6 +369,25 @@ $("voiceBtn").disabled=false;
 
 $("voiceBtn").disabled=true;
 recognition.start();
+}
+function showGames(){
+ const old=document.getElementById("xoGame"); if(old) old.remove();
+ const oldMenu=document.getElementById("gamesMenu"); if(oldMenu) oldMenu.remove();
+ const menu=document.createElement("div"); menu.id="gamesMenu"; menu.className="card";
+ menu.innerHTML='<h2>نلعب إيه؟</h2><button onclick="showXO()">لعبة XO</button><button onclick="showRPS()">حجرة ورقة مقص</button><button onclick="this.parentElement.remove()">إغلاق</button>';
+ document.body.appendChild(menu);
+}
+function showRPS(){
+ const old=document.getElementById("rpsGame"); if(old) old.remove();
+ const game=document.createElement("div"); game.id="rpsGame"; game.className="card";
+ game.innerHTML='<h2>حجرة ورقة مقص</h2><div id="rpsStatus">اختار حركتك</div><button onclick="playRPS(\'حجرة\')">✊ حجرة</button><button onclick="playRPS(\'ورقة\')">✋ ورقة</button><button onclick="playRPS(\'مقص\')">✌️ مقص</button><button onclick="showGames()">رجوع للألعاب</button>';
+ document.body.appendChild(game);
+}
+function playRPS(user){
+ const choices=["حجرة","ورقة","مقص"], bot=choices[Math.floor(Math.random()*3)];
+ let result=user===bot?"تعادلنا":((user==="حجرة"&&bot==="مقص")||(user==="ورقة"&&bot==="حجرة")||(user==="مقص"&&bot==="ورقة"))?"إنت كسبت!":"أنا كسبت!";
+ document.getElementById("rpsStatus").textContent="إنت: "+user+" — أنا: "+bot+" — "+result;
+ say("إنت اخترت "+user+" وأنا اخترت "+bot+". "+result);
 }
   let xoBoard = ["","","","","","","","",""];
 let xoActive = false;
