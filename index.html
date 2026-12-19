@@ -119,14 +119,14 @@ voice.rate = 0.9;
 speechSynthesis.speak(voice);
 }
 
-function goToSleep(){
+function goToSleep(reply = "تصبح على خير"){
 if(sleeping) return;
 sleeping = true;
 deepSleep = false;
 knocks = 0;
 robot.classList.add("sleeping");
 $("sleepStatus").textContent = "أنا بنام...";
-say("تصبح على خير");
+say(reply);
 
 sleepTimer = setTimeout(()=>{
 if(sleeping){
@@ -261,13 +261,38 @@ const question=event.results[0][0].transcript.trim();
 $("voiceStatus").textContent="إنت قلت: "+question;
 const command=question.replace(/[؟!.,]/g,"");
 
+if(xoActive){
+const moves = [
+  [/واحد|١|رقم واحد|فوق شمال/,0],
+  [/اتنين|اثنين|٢|رقم اتنين|فوق وسط/,1],
+  [/تلاتة|ثلاثة|٣|فوق يمين/,2],
+  [/اربعة|أربعة|٤|وسط شمال/,3],
+  [/خمسة|٥|الوسط|في النص|نص/,4],
+  [/ستة|٦|وسط يمين/,5],
+  [/سبعة|٧|تحت شمال/,6],
+  [/تمانية|ثمانية|٨|تحت وسط/,7],
+  [/تسعة|٩|تحت يمين/,8]
+];
+const move = moves.find(([pattern])=>pattern.test(command));
+if(move){ playXO(move[1]); return; }
+}
+if(document.getElementById("rpsGame")){
+if(/حجرة|حجر/.test(command)){playRPS("حجرة");return;}
+if(/ورقة/.test(command)){playRPS("ورقة");return;}
+if(/مقص/.test(command)){playRPS("مقص");return;}
+}
+
 if(/اصحى|اصحي|قوم|استيقظ/.test(command)){
 if(sleeping) wakeUp();
 else $("voiceStatus").textContent="أنا صاحي بالفعل";
 return;
 }
 
-if(/نام|روح نام|تصبح على خير/.test(command)){
+if(/تصبح على خير/.test(command)){
+goToSleep("وأنت من أهله");
+return;
+}
+if(/نام|روح نام/.test(command)){
 goToSleep();
 return;
 }
@@ -372,12 +397,15 @@ recognition.start();
 }
 function showGames(){
  const old=document.getElementById("xoGame"); if(old) old.remove();
+ const oldRps=document.getElementById("rpsGame"); if(oldRps) oldRps.remove();
  const oldMenu=document.getElementById("gamesMenu"); if(oldMenu) oldMenu.remove();
  const menu=document.createElement("div"); menu.id="gamesMenu"; menu.className="card";
  menu.innerHTML='<h2>نلعب إيه؟</h2><button onclick="showXO()">لعبة XO</button><button onclick="showRPS()">حجرة ورقة مقص</button><button onclick="this.parentElement.remove()">إغلاق</button>';
  document.body.appendChild(menu);
 }
 function showRPS(){
+ const menu=document.getElementById("gamesMenu"); if(menu) menu.remove();
+ const oldXO=document.getElementById("xoGame"); if(oldXO) oldXO.remove();
  const old=document.getElementById("rpsGame"); if(old) old.remove();
  const game=document.createElement("div"); game.id="rpsGame"; game.className="card";
  game.innerHTML='<h2>حجرة ورقة مقص</h2><div id="rpsStatus">اختار حركتك</div><button onclick="playRPS(\'حجرة\')">✊ حجرة</button><button onclick="playRPS(\'ورقة\')">✋ ورقة</button><button onclick="playRPS(\'مقص\')">✌️ مقص</button><button onclick="showGames()">رجوع للألعاب</button>';
@@ -393,6 +421,8 @@ function playRPS(user){
 let xoActive = false;
 
 function showXO(){
+  const menu=document.getElementById("gamesMenu"); if(menu) menu.remove();
+  const oldRps=document.getElementById("rpsGame"); if(oldRps) oldRps.remove();
   xoBoard = ["","","","","","","","",""];
   xoActive = true;
 
