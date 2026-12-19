@@ -23,6 +23,10 @@ width:48px;height:65px;background:#168cff;
 border-radius:50%;box-shadow:0 0 22px #168cff;
 animation:blink 5s infinite
 }
+.robot{position:relative}
+.mouth{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);width:34px;height:7px;border-radius:0 0 18px 18px;background:#168cff;box-shadow:0 0 12px #168cff}
+.robot.talking .mouth{height:20px;width:25px;border-radius:50%;animation:talkMouth .18s infinite alternate}
+@keyframes talkMouth{from{transform:translateX(-50%) scaleY(.45)}to{transform:translateX(-50%) scaleY(1)}}
 @keyframes blink{
 0%,93%,100%{transform:scaleY(1)}
 96%{transform:scaleY(.08)}
@@ -57,6 +61,7 @@ color:#9bcfff;font-size:19px;margin:15px
 <div class="robot" id="robot">
 <div class="eye"></div>
 <div class="eye"></div>
+<div class="mouth" id="mouth"></div>
 </div>
 
 <div id="clock">00:00</div>
@@ -116,6 +121,8 @@ speechSynthesis.cancel();
 const voice = new SpeechSynthesisUtterance(message);
 voice.lang = "ar-EG";
 voice.rate = 0.9;
+voice.onstart = ()=>robot.classList.add("talking");
+voice.onend = voice.onerror = ()=>robot.classList.remove("talking");
 speechSynthesis.speak(voice);
 }
 
@@ -396,6 +403,7 @@ $("voiceBtn").disabled=true;
 recognition.start();
 }
 function showGames(){
+ stopRPSCamera();
  const old=document.getElementById("xoGame"); if(old) old.remove();
  const oldRps=document.getElementById("rpsGame"); if(oldRps) oldRps.remove();
  const oldMenu=document.getElementById("gamesMenu"); if(oldMenu) oldMenu.remove();
@@ -411,16 +419,42 @@ function showRPS(){
  game.innerHTML='<h2>حجرة ورقة مقص</h2><div id="rpsStatus">اختار حركتك</div><button onclick="playRPS(\'حجرة\')">✊ حجرة</button><button onclick="playRPS(\'ورقة\')">✋ ورقة</button><button onclick="playRPS(\'مقص\')">✌️ مقص</button><button onclick="showGames()">رجوع للألعاب</button>';
  document.body.appendChild(game);
 }
+let rpsStream=null;
+async function startRPSCamera(){
+ const video=document.getElementById("rpsCamera");
+ const status=document.getElementById("cameraStatus");
+ if(!video || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+  if(status) status.textContent="الكاميرا مش مدعومة هنا";
+  return;
+ }
+ try{
+  if(rpsStream){video.srcObject=rpsStream;return;}
+  rpsStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
+  video.srcObject=rpsStream;
+  if(status) status.textContent="الكاميرا شغالة — ورّيني إيدك";
+ }catch(error){
+  if(status) status.textContent="اسمح للمتصفح باستخدام الكاميرا وجرب تاني";
+ }
+}
+function stopRPSCamera(){
+ if(rpsStream){rpsStream.getTracks().forEach(track=>track.stop());rpsStream=null;}
+}
+function handEmoji(move){return move==="حجرة"?"✊":move==="ورقة"?"✋":"✌️";}
 function playRPS(user){
  const choices=["حجرة","ورقة","مقص"], bot=choices[Math.floor(Math.random()*3)];
  let result=user===bot?"تعادلنا":((user==="حجرة"&&bot==="مقص")||(user==="ورقة"&&bot==="حجرة")||(user==="مقص"&&bot==="ورقة"))?"إنت كسبت!":"أنا كسبت!";
- document.getElementById("rpsStatus").textContent="إنت: "+user+" — أنا: "+bot+" — "+result;
+ const status=document.getElementById("rpsStatus");
+ if(!status)return;
+ status.textContent="إنت: "+user+" — أنا: "+bot+" — "+result;
+ document.getElementById("userHand").textContent="اختيارك: "+handEmoji(user);
+ document.getElementById("botHand").textContent=handEmoji(bot);
  say("إنت اخترت "+user+" وأنا اخترت "+bot+". "+result);
 }
   let xoBoard = ["","","","","","","","",""];
 let xoActive = false;
 
 function showXO(){
+  stopRPSCamera();
   const menu=document.getElementById("gamesMenu"); if(menu) menu.remove();
   const oldRps=document.getElementById("rpsGame"); if(oldRps) oldRps.remove();
   xoBoard = ["","","","","","","","",""];
@@ -471,12 +505,42 @@ function playXO(index){
     .map((v,i)=>v===""?i:-1)
     .filter(i=>i!==-1);
 
-  const choice = empty[Math.floor(Math.random()*empty.length)];
+  const choice = bestXOMove();
   xoBoard[choice] = "O";
   updateXO();
 
   if(checkXO("O")) endXO("أنا كسبت! نلعب تاني؟");
   else if(xoBoard.every(cell=>cell)) endXO("تعادلنا!");
+}
+
+function bestXOMove(){
+ let bestScore=-Infinity, bestMove=-1;
+ for(let i=0;i<9;i++){
+  if(xoBoard[i]!=="") continue;
+  xoBoard[i]="O";
+  const score=minimaxXO(false);
+  xoBoard[i]="";
+  if(score>bestScore){bestScore=score;bestMove=i;}
+ }
+ return bestMove;
+}
+function minimaxXO(isMaximizing){
+ if(checkXO("O")) return 10;
+ if(checkXO("X")) return -10;
+ if(xoBoard.every(cell=>cell!=="")) return 0;
+ if(isMaximizing){
+  let best=-Infinity;
+  for(let i=0;i<9;i++) if(xoBoard[i]===""){
+   xoBoard[i]="O"; best=Math.max(best,minimaxXO(false)); xoBoard[i]="";
+  }
+  return best;
+ }else{
+  let best=Infinity;
+  for(let i=0;i<9;i++) if(xoBoard[i]===""){
+   xoBoard[i]="X"; best=Math.min(best,minimaxXO(true)); xoBoard[i]="";
+  }
+  return best;
+ }
 }
 
 function updateXO(){
