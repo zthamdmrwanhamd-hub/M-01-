@@ -416,7 +416,7 @@ function showRPS(){
  const oldXO=document.getElementById("xoGame"); if(oldXO) oldXO.remove();
  const old=document.getElementById("rpsGame"); if(old) old.remove();
  const game=document.createElement("div"); game.id="rpsGame"; game.className="card";
- game.innerHTML='<h2>حجرة ورقة مقص</h2><video id="rpsCamera" autoplay muted playsinline></video><div id="cameraStatus">بجهز الكاميرا...</div><div class="handPanel"><div>إنت<div id="userHand" class="handEmoji">❔</div></div><div>M-01<div id="botHand" class="handEmoji">❔</div></div></div><div id="rpsStatus">اختار حركتك بالصوت أو بالزرار</div><button onclick="playRPS(&quot;حجرة&quot;)">✊ حجرة</button><button onclick="playRPS(&quot;ورقة&quot;)">✋ ورقة</button><button onclick="playRPS(&quot;مقص&quot;)">✌️ مقص</button><button onclick="showGames()">رجوع للألعاب</button>';
+ game.innerHTML='<h2>حجرة ورقة مقص</h2><video id="rpsCamera" autoplay muted playsinline></video><div id="cameraStatus">اضغط تشغيل الكاميرا واسمح للمتصفح</div><button onclick="startRPSCamera()">تشغيل الكاميرا</button><div class="handPanel"><div>إنت<div id="userHand" class="handEmoji">❔</div></div><div>M-01<div id="botHand" class="handEmoji">❔</div></div></div><div id="rpsStatus">اختار حركتك بالصوت أو بالزرار</div><button onclick="playRPS(&quot;حجرة&quot;)">✊ حجرة</button><button onclick="playRPS(&quot;ورقة&quot;)">✋ ورقة</button><button onclick="playRPS(&quot;مقص&quot;)">✌️ مقص</button><button onclick="showGames()">رجوع للألعاب</button>';
  document.body.appendChild(game);
  startRPSCamera();
 }
@@ -429,15 +429,22 @@ async function startRPSCamera(){
   return;
  }
  try{
-  if(rpsStream){video.srcObject=rpsStream;return;}
+  if(rpsStream){
+   video.srcObject=rpsStream;
+   await video.play().catch(()=>{});
+   if(status) status.textContent="الكاميرا شغالة";
+   return;
+  }
   try{
-   rpsStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"user"}},audio:false});
+   rpsStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"user"},width:{ideal:640},height:{ideal:480}}});
   }catch(frontError){
-   rpsStream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});
+   rpsStream=await navigator.mediaDevices.getUserMedia({audio:false,video:true});
   }
   video.srcObject=rpsStream;
-  await video.play().catch(()=>{});
-  if(status) status.textContent="الكاميرا شغالة — اختار حركتك بالصوت أو بالزرار";
+  await video.play();
+  if(status) status.textContent="الكاميرا شغالة — حط إيدك قدامها والعب";
+  const track=rpsStream.getVideoTracks()[0];
+  if(track && track.onended) track.onended=()=>{if(status)status.textContent="الكاميرا اتقفلت";};
  }catch(error){
   if(status) status.textContent="اسمح للمتصفح باستخدام الكاميرا وجرب تاني";
  }
