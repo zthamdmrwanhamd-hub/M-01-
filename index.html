@@ -416,8 +416,9 @@ function showRPS(){
  const oldXO=document.getElementById("xoGame"); if(oldXO) oldXO.remove();
  const old=document.getElementById("rpsGame"); if(old) old.remove();
  const game=document.createElement("div"); game.id="rpsGame"; game.className="card";
- game.innerHTML='<h2>حجرة ورقة مقص</h2><div id="rpsStatus">اختار حركتك</div><button onclick="playRPS(\'حجرة\')">✊ حجرة</button><button onclick="playRPS(\'ورقة\')">✋ ورقة</button><button onclick="playRPS(\'مقص\')">✌️ مقص</button><button onclick="showGames()">رجوع للألعاب</button>';
+ game.innerHTML='<h2>حجرة ورقة مقص</h2><video id="rpsCamera" autoplay muted playsinline></video><div id="cameraStatus">بجهز الكاميرا...</div><div class="handPanel"><div>إنت<div id="userHand" class="handEmoji">❔</div></div><div>M-01<div id="botHand" class="handEmoji">❔</div></div></div><div id="rpsStatus">اختار حركتك بالصوت أو بالزرار</div><button onclick="playRPS(&quot;حجرة&quot;)">✊ حجرة</button><button onclick="playRPS(&quot;ورقة&quot;)">✋ ورقة</button><button onclick="playRPS(&quot;مقص&quot;)">✌️ مقص</button><button onclick="showGames()">رجوع للألعاب</button>';
  document.body.appendChild(game);
+ startRPSCamera();
 }
 let rpsStream=null;
 async function startRPSCamera(){
@@ -429,9 +430,14 @@ async function startRPSCamera(){
  }
  try{
   if(rpsStream){video.srcObject=rpsStream;return;}
-  rpsStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
+  try{
+   rpsStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"user"}},audio:false});
+  }catch(frontError){
+   rpsStream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});
+  }
   video.srcObject=rpsStream;
-  if(status) status.textContent="الكاميرا شغالة — ورّيني إيدك";
+  await video.play().catch(()=>{});
+  if(status) status.textContent="الكاميرا شغالة — اختار حركتك بالصوت أو بالزرار";
  }catch(error){
   if(status) status.textContent="اسمح للمتصفح باستخدام الكاميرا وجرب تاني";
  }
