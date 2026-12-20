@@ -34,6 +34,13 @@ animation:blink 5s infinite
 .robot.sleeping .eye{
 height:5px;animation:none;transform:scaleY(.1)
 }
+.robot.xoFace .eye,.robot.xoFace .mouth{display:none}
+.robot.xoFace{border-radius:28px}
+.faceXO{display:none;position:absolute;inset:12px;padding:8px;grid-template-columns:repeat(3,1fr);gap:5px}
+.robot.xoFace .faceXO{display:grid}
+.faceXO span{display:flex;align-items:center;justify-content:center;border:2px solid #168cff;border-radius:9px;color:#8ccaff;font-size:29px;font-weight:bold;box-shadow:inset 0 0 10px #168cff33}
+.faceXO span.filled{color:#fff;text-shadow:0 0 12px #168cff}
+.faceXO span.lastMove{background:#07549a;box-shadow:0 0 14px #168cff}
 #clock{font-size:34px;margin:15px}
 #date{color:#a8cfff;margin-bottom:25px}
 .card{
@@ -62,6 +69,7 @@ color:#9bcfff;font-size:19px;margin:15px
 <div class="eye"></div>
 <div class="eye"></div>
 <div class="mouth" id="mouth"></div>
+<div id="faceXO" class="faceXO" aria-label="لوحة XO على وجه الروبوت"></div>
 </div>
 
 <div id="clock">00:00</div>
@@ -403,6 +411,7 @@ $("voiceBtn").disabled=true;
 recognition.start();
 }
 function showGames(){
+ robot.classList.remove("xoFace");
  stopRPSCamera();
  const old=document.getElementById("xoGame"); if(old) old.remove();
  const oldRps=document.getElementById("rpsGame"); if(oldRps) oldRps.remove();
@@ -412,6 +421,7 @@ function showGames(){
  document.body.appendChild(menu);
 }
 function showRPS(){
+ robot.classList.remove("xoFace");
  const menu=document.getElementById("gamesMenu"); if(menu) menu.remove();
  const oldXO=document.getElementById("xoGame"); if(oldXO) oldXO.remove();
  const old=document.getElementById("rpsGame"); if(old) old.remove();
@@ -467,6 +477,7 @@ function playRPS(user){
 let xoActive = false;
 
 function showXO(){
+  robot.classList.add("xoFace");
   stopRPSCamera();
   const menu=document.getElementById("gamesMenu"); if(menu) menu.remove();
   const oldRps=document.getElementById("rpsGame"); if(oldRps) oldRps.remove();
@@ -487,6 +498,7 @@ function showXO(){
   `;
 
   document.body.appendChild(game);
+  renderXOFace(-1);
 
   const board = document.getElementById("xoBoard");
   xoBoard.forEach((value,index)=>{
@@ -502,7 +514,7 @@ function playXO(index){
   if(!xoActive || xoBoard[index]) return;
 
   xoBoard[index] = "X";
-  updateXO();
+  updateXO(index);
 
   if(checkXO("X")){
     endXO("كسبت! برافو عليك!");
@@ -520,7 +532,7 @@ function playXO(index){
 
   const choice = bestXOMove();
   xoBoard[choice] = "O";
-  updateXO();
+  updateXO(choice);
 
   if(checkXO("O")) endXO("أنا كسبت! نلعب تاني؟");
   else if(xoBoard.every(cell=>cell)) endXO("تعادلنا!");
@@ -556,7 +568,20 @@ function minimaxXO(isMaximizing){
  }
 }
 
-function updateXO(){
+function renderXOFace(lastMove){
+  const face=document.getElementById("faceXO");
+  if(!face)return;
+  face.innerHTML="";
+  xoBoard.forEach((value,index)=>{
+    const cell=document.createElement("span");
+    cell.textContent=value || (index+1);
+    if(value)cell.classList.add("filled");
+    if(index===lastMove)cell.classList.add("lastMove");
+    face.appendChild(cell);
+  });
+}
+function updateXO(lastMove=-1){
+  renderXOFace(lastMove);
   const board = document.getElementById("xoBoard");
   board.innerHTML = "";
   xoBoard.forEach((value,index)=>{
