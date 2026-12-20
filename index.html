@@ -474,7 +474,11 @@ async function armHandRPS(){
    handDetector=new Hands({locateFile:(file)=>"https://cdn.jsdelivr.net/npm/@mediapipe/hands/"+file});
    handDetector.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:0.65,minTrackingConfidence:0.6});
    handDetector.onResults(results=>{
-    if(!handGameArmed || !results.multiHandLandmarks || !results.multiHandLandmarks.length)return;
+    if(!handGameArmed)return;
+    if(!results.multiHandLandmarks || !results.multiHandLandmarks.length){
+     status.textContent="مش شايف إيدك بوضوح — قرّب إيدك وخليها كاملة قدام الكاميرا.";
+     return;
+    }
     const p=results.multiHandLandmarks[0];
     const extended=[8,12,16,20].map((tip,i)=>p[tip].y < p[[6,10,14,18][i]].y-0.025);
     const [index,middle,ring,pinky]=extended;
@@ -494,11 +498,17 @@ async function armHandRPS(){
   handGameArmed=true;
   status.textContent="جاهز! ورّيني حجرة أو ورقة أو مقص قدام الكاميرا.";
   const scan=async()=>{
-   if(!handGameArmed || !video || video.readyState<2)return;
-   if(!handLoopBusy){
+   if(!handGameArmed)return;
+   if(video && video.readyState>=2 && !handLoopBusy){
     handLoopBusy=true;
-    try{await handDetector.send({image:video});}catch(e){}
-    handLoopBusy=false;
+    try{
+     await handDetector.send({image:video});
+    }catch(e){
+     handGameArmed=false;
+     status.textContent="حصل خطأ في تحليل صورة الكاميرا. اقفل اللعبة وافتحها وجرب تاني.";
+    }finally{
+     handLoopBusy=false;
+    }
    }
    if(handGameArmed)handFrameRequest=requestAnimationFrame(scan);
   };
