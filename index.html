@@ -198,6 +198,14 @@ voice.onend = voice.onerror = ()=>robot.classList.remove("talking");
 speechSynthesis.speak(voice);
 }
 
+let lastRobotTap=0;
+robot.addEventListener("click",()=>{
+ if(sleeping)return;
+ const now=Date.now();
+ if(now-lastRobotTap>450){lastRobotTap=now;return;}
+ lastRobotTap=0;
+ say("بطل زغزغة… يا عم خلاص!");
+});
 function goToSleep(reply = "تصبح على خير"){
 if(sleeping) return;
 sleeping = true;
@@ -405,6 +413,23 @@ say(weather+". "+temp);
 return;
 }
 
+if(/صباح الخير|صباحو/.test(command)){
+ say("صباح النور"+(ownerName?" يا "+ownerName:"")+"!");
+ return;
+}
+if(/مساء الخير|مسا الخير/.test(command)){
+ say("مساء النور"+(ownerName?" يا "+ownerName:"")+"!");
+ return;
+}
+if(/انت زعلان|إنت زعلان|مالك زعلان/.test(command)){
+ say("لا يا صاحبي، أنا تمام. إنت اللي مالك؟");
+ return;
+}
+if(/انا زهقان|أنا زهقان|زهقت/.test(command)){
+ const ideas=["تعالى نلعب إكس أو!","أقولك نكتة؟","يلا نلعب حجرة ورقة مقص!"];
+ say(ideas[Math.floor(Math.random()*ideas.length)]);
+ return;
+}
 if(/عامل ايه|عامل إيه|اخبارك|أخبارك/.test(command)){
 say("أنا زي الفل"+(ownerName?" يا "+ownerName:"")+"! إنت أخبارك إيه؟");
 return;
