@@ -101,12 +101,74 @@ video#rpsCamera{display:block;width:100%;max-height:300px;object-fit:contain;bac
 </div>
 
 <div id="sleepStatus">أنا صاحي ومستنيك</div>
+<div class="card" id="settingsCard">
+<h2>إعدادات M-01</h2>
+<input id="ownerName" maxlength="24" placeholder="اسمك اللي M-01 يناديك بيه">
+<button onclick="saveOwnerName()">حفظ الاسم</button>
+<div id="nameStatus" class="info">لسه ما حفظناش اسم</div>
+<h2>المنبّه</h2>
+<input id="alarmTime" type="time">
+<button onclick="setM01Alarm()">ظبط المنبّه</button>
+<button onclick="cancelM01Alarm()">إلغاء المنبّه</button>
+<div id="alarmStatus" class="info">المنبّه مش متظبط</div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 
 const robot = $("robot");
+let ownerName="";
+let m01AlarmTime="";
+let m01AlarmLastDate="";
+try{
+ ownerName=localStorage.getItem("m01_owner_name")||"";
+ m01AlarmTime=localStorage.getItem("m01_alarm_time")||"";
+}catch(error){}
+function refreshPersonalSettings(){
+ if($("ownerName")) $("ownerName").value=ownerName;
+ if($("nameStatus")) $("nameStatus").textContent=ownerName?"هندهلك باسم: "+ownerName:"لسه ما حفظناش اسم";
+ if($("alarmTime")) $("alarmTime").value=m01AlarmTime;
+ if($("alarmStatus")) $("alarmStatus").textContent=m01AlarmTime?"المنبّه متحدد على "+m01AlarmTime:"المنبّه مش متظبط";
+}
+function saveOwnerName(){
+ const value=$("ownerName").value.trim().replace(/[<>]/g,"").slice(0,24);
+ if(!value){$("nameStatus").textContent="اكتب اسم الأول";return;}
+ ownerName=value;
+ try{localStorage.setItem("m01_owner_name",ownerName);}catch(error){}
+ refreshPersonalSettings();
+ say("تمام يا "+ownerName+"، من دلوقتي هناديك باسمك.");
+}
+function setM01Alarm(){
+ const value=$("alarmTime").value;
+ if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(value)){
+  $("alarmStatus").textContent="اختار وقت صحيح للمنبّه";return;
+ }
+ m01AlarmTime=value;m01AlarmLastDate="";
+ try{localStorage.setItem("m01_alarm_time",value);}catch(error){}
+ refreshPersonalSettings();
+ say("تمام، ظبطت المنبّه على الساعة "+value);
+}
+function cancelM01Alarm(){
+ m01AlarmTime="";
+ try{localStorage.removeItem("m01_alarm_time");}catch(error){}
+ refreshPersonalSettings();
+ say("لغيت المنبّه.");
+}
+function checkM01Alarm(){
+ if(!m01AlarmTime)return;
+ const now=new Date();
+ const hh=String(now.getHours()).padStart(2,"0"),mm=String(now.getMinutes()).padStart(2,"0");
+ const today=now.toDateString();
+ if(hh+":"+mm===m01AlarmTime && m01AlarmLastDate!==today){
+  m01AlarmLastDate=today;
+  $("alarmStatus").textContent="المنبّه رن!";
+  say((ownerName?"اصحى يا "+ownerName:"اصحى يا صاحبي")+"، ده معاد المنبّه.");
+ }
+}
+refreshPersonalSettings();
+setInterval(checkM01Alarm,10000);
+
 let sleeping = false;
 let deepSleep = false;
 let knocks = 0;
@@ -162,7 +224,7 @@ knocks = 0;
 clearTimeout(sleepTimer);
 robot.classList.remove("sleeping");
 $("sleepStatus").textContent = "صباح الخير! أنا صحيت";
-say("صباح الخير");
+say(ownerName?"صباح الخير يا "+ownerName:"صباح الخير");
 }
 
 window.sleepM01 = goToSleep;
@@ -326,7 +388,7 @@ return;
 }
 
 if(/عامل ايه|عامل إيه|اخبارك|أخبارك/.test(command)){
-say("أنا زي الفل! إنت أخبارك إيه؟");
+say("أنا زي الفل"+(ownerName?" يا "+ownerName:"")+"! إنت أخبارك إيه؟");
 return;
 }
 
@@ -341,21 +403,21 @@ return;
 }
 
 if(/بتحبني|تحبني/.test(command)){
-say("طبعاً يا صاحبي!");
+say(ownerName?"طبعاً يا "+ownerName+"!":"طبعاً يا صاحبي!");
 return;
 }
 if(/الحمد لله|الحمدلله/.test(command)){
-say("دايمًا يا رب!");
+say("دايمًا يا رب"+(ownerName?" يا "+ownerName:"")+"!");
 return;
 }
 
 if(/كويس|تمام|الحمد لله تمام/.test(command)){
-say("ربنا يخليك!");
+say(ownerName?"ربنا يخليك يا "+ownerName+"!":"ربنا يخليك!");
 return;
 }
 
 if(/شكرا|شكراً/.test(command)){
-say("العفو يا صاحبي!");
+say(ownerName?"العفو يا "+ownerName+"!":"العفو يا صاحبي!");
 return;
 }
 
@@ -371,7 +433,7 @@ return;
 
 if(/يلا نلعب|تعالى نلعب|نلعب/.test(command)){
 showGames();
-say("يلا بينا! اختار اللعبة اللي تحبها من الشاشة.");
+say("يلا بينا"+(ownerName?" يا "+ownerName:"")+"! اختار اللعبة اللي تحبها من الشاشة.");
 return;
 }
 if(/اكس او|إكس أو|xo/.test(command)){
@@ -463,9 +525,11 @@ async function startRPSCamera(){
 }
 function stopRPSCamera(){
  handGameArmed=false;
+ handCandidate="";handStableFrames=0;
+ cancelAnimationFrame(handFrameRequest);
  if(rpsStream){rpsStream.getTracks().forEach(track=>track.stop());rpsStream=null;}
 }
-let handDetector=null, handLoopBusy=false, handGameArmed=false, handFrameRequest=0;
+let handDetector=null, handLoopBusy=false, handGameArmed=false, handFrameRequest=0, handCandidate="", handStableFrames=0;
 function setHandStatus(message){
  const el=document.getElementById("rpsStatus");
  if(el) el.textContent=message;
@@ -487,7 +551,7 @@ async function armHandRPS(){
    handDetector.onResults(results=>{
     if(!handGameArmed)return;
     const points=results.multiHandLandmarks && results.multiHandLandmarks[0];
-    if(!points){setHandStatus("مش شايف إيدك. خلي كفك كامل وواضح قدام الكاميرا.");return;}
+    if(!points){handCandidate="";handStableFrames=0;setHandStatus("مش شايف إيدك. خلي كفك كامل وواضح قدام الكاميرا.");return;}
     const index=fingerIsExtended(points,8,6);
     const middle=fingerIsExtended(points,12,10);
     const ring=fingerIsExtended(points,16,14);
@@ -497,17 +561,20 @@ async function armHandRPS(){
     else if(index&&middle&&!ring&&!pinky) gesture="مقص";
     else if(index&&middle&&ring&&pinky) gesture="ورقة";
     if(gesture){
+     if(gesture===handCandidate) handStableFrames++; else {handCandidate=gesture;handStableFrames=1;}
+     if(handStableFrames<5){setHandStatus("شايف الإشارة... اثبت إيدك لحظة.");return;}
      handGameArmed=false;
      cancelAnimationFrame(handFrameRequest);
      setHandStatus("اتعرفت على إشارتك: "+gesture);
      playRPS(gesture);
     }else{
+     handCandidate="";handStableFrames=0;
      setHandStatus("شايف إيدك، لكن الإشارة مش واضحة. جرّب قبضة أو صباعين أو كف مفتوح.");
     }
    });
    if(handDetector.initialize) await handDetector.initialize();
   }
-  handGameArmed=true;
+  handCandidate="";handStableFrames=0;handGameArmed=true;
   setHandStatus("جاهز! قرّب إيدك وخلي الكف ظاهر بالكامل قدام الكاميرا.");
   const scan=async()=>{
    if(!handGameArmed)return;
@@ -530,6 +597,8 @@ async function armHandRPS(){
 }
 function handEmoji(move){return move==="حجرة"?"✊":move==="ورقة"?"✋":"✌️";}
 function playRPS(user){
+ handGameArmed=false;
+ cancelAnimationFrame(handFrameRequest);
  const choices=["حجرة","ورقة","مقص"], bot=choices[Math.floor(Math.random()*3)];
  let result=user===bot?"تعادلنا":((user==="حجرة"&&bot==="مقص")||(user==="ورقة"&&bot==="حجرة")||(user==="مقص"&&bot==="ورقة"))?"إنت كسبت!":"أنا كسبت!";
  const status=document.getElementById("rpsStatus");
