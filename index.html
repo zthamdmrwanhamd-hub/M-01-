@@ -61,6 +61,7 @@ input{background:white;color:black;text-align:center}
 color:#9bcfff;font-size:19px;margin:15px
 }
 #sleepStatus{min-height:25px}
+video#rpsCamera{display:block;width:100%;max-height:300px;object-fit:contain;background:#000;border:1px solid #168cff;border-radius:16px;margin:12px auto}.handPanel{display:flex;justify-content:space-around;gap:12px;margin:14px 0;font-size:20px}.handEmoji{font-size:30px;margin:8px}
 </style>
 </head>
 <body>
@@ -101,7 +102,7 @@ color:#9bcfff;font-size:19px;margin:15px
 
 <div id="sleepStatus">أنا صاحي ومستنيك</div>
 
-<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js"></script>
 <script>
 const $ = id => document.getElementById(id);
 
@@ -465,56 +466,67 @@ function stopRPSCamera(){
  if(rpsStream){rpsStream.getTracks().forEach(track=>track.stop());rpsStream=null;}
 }
 let handDetector=null, handLoopBusy=false, handGameArmed=false, handFrameRequest=0;
+function setHandStatus(message){
+ const el=document.getElementById("rpsStatus");
+ if(el) el.textContent=message;
+}
+function fingerIsExtended(points,tip,pip){
+ const wrist=points[0], a=points[tip], b=points[pip];
+ const tipDistance=Math.hypot(a.x-wrist.x,a.y-wrist.y);
+ const pipDistance=Math.hypot(b.x-wrist.x,b.y-wrist.y);
+ return tipDistance>pipDistance*1.12;
+}
 async function armHandRPS(){
- const video=document.getElementById("rpsCamera"), status=document.getElementById("rpsStatus");
- if(!video || !rpsStream){if(status)status.textContent="شغّل الكاميرا الأول";return;}
- if(typeof Hands==="undefined"){if(status)status.textContent="ميزة قراءة الإيد مش اتحملت. اتأكد من الإنترنت وجرب تاني.";return;}
+ const video=document.getElementById("rpsCamera");
+ if(!video || !rpsStream){setHandStatus("شغّل الكاميرا الأول.");return;}
+ if(typeof Hands==="undefined"){setHandStatus("مكتبة قراءة الإيد مش اتحملت. اتأكد من الإنترنت وجرب تاني.");return;}
  try{
   if(!handDetector){
-   handDetector=new Hands({locateFile:(file)=>"https://cdn.jsdelivr.net/npm/@mediapipe/hands/"+file});
+   handDetector=new Hands({locateFile:file=>"https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/"+file});
    handDetector.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:0.65,minTrackingConfidence:0.6});
    handDetector.onResults(results=>{
     if(!handGameArmed)return;
-    if(!results.multiHandLandmarks || !results.multiHandLandmarks.length){
-     status.textContent="مش شايف إيدك بوضوح — قرّب إيدك وخليها كاملة قدام الكاميرا.";
-     return;
-    }
-    const p=results.multiHandLandmarks[0];
-    const extended=[8,12,16,20].map((tip,i)=>p[tip].y < p[[6,10,14,18][i]].y-0.025);
-    const [index,middle,ring,pinky]=extended;
+    const points=results.multiHandLandmarks && results.multiHandLandmarks[0];
+    if(!points){setHandStatus("مش شايف إيدك. خلي كفك كامل وواضح قدام الكاميرا.");return;}
+    const index=fingerIsExtended(points,8,6);
+    const middle=fingerIsExtended(points,12,10);
+    const ring=fingerIsExtended(points,16,14);
+    const pinky=fingerIsExtended(points,20,18);
     let gesture=null;
-    if(!index&&!middle&&!ring&&!pinky)gesture="حجرة";
-    else if(index&&middle&&!ring&&!pinky)gesture="مقص";
-    else if(index&&middle&&ring&&pinky)gesture="ورقة";
+    if(!index&&!middle&&!ring&&!pinky) gesture="حجرة";
+    else if(index&&middle&&!ring&&!pinky) gesture="مقص";
+    else if(index&&middle&&ring&&pinky) gesture="ورقة";
     if(gesture){
      handGameArmed=false;
-     status.textContent="اتعرفت على إشارتك: "+gesture;
+     cancelAnimationFrame(handFrameRequest);
+     setHandStatus("اتعرفت على إشارتك: "+gesture);
      playRPS(gesture);
     }else{
-     status.textContent="شايف إيدك، بس الإشارة مش واضحة. جرّب حجرة أو ورقة أو مقص.";
+     setHandStatus("شايف إيدك، لكن الإشارة مش واضحة. جرّب قبضة أو صباعين أو كف مفتوح.");
     }
    });
+   if(handDetector.initialize) await handDetector.initialize();
   }
   handGameArmed=true;
-  status.textContent="جاهز! ورّيني حجرة أو ورقة أو مقص قدام الكاميرا.";
+  setHandStatus("جاهز! قرّب إيدك وخلي الكف ظاهر بالكامل قدام الكاميرا.");
   const scan=async()=>{
    if(!handGameArmed)return;
-   if(video && video.readyState>=2 && !handLoopBusy){
+   if(video.readyState>=2 && !handLoopBusy){
     handLoopBusy=true;
-    try{
-     await handDetector.send({image:video});
-    }catch(e){
+    try{await handDetector.send({image:video});}
+    catch(error){
      handGameArmed=false;
-     status.textContent="حصل خطأ في تحليل صورة الكاميرا. اقفل اللعبة وافتحها وجرب تاني.";
-    }finally{
-     handLoopBusy=false;
-    }
+     setHandStatus("فشل تحليل صورة الكاميرا. اقفل اللعبة وافتحها وجرب تاني.");
+    }finally{handLoopBusy=false;}
    }
-   if(handGameArmed)handFrameRequest=requestAnimationFrame(scan);
+   if(handGameArmed) handFrameRequest=requestAnimationFrame(scan);
   };
   cancelAnimationFrame(handFrameRequest);
   scan();
- }catch(error){handGameArmed=false;if(status)status.textContent="حصلت مشكلة في تشغيل قراءة الإيد. جرّب تاني.";}
+ }catch(error){
+  handGameArmed=false;
+  setHandStatus("حصل خطأ في تجهيز قراءة الإيد. اتأكد من الإنترنت وجرب تاني.");
+ }
 }
 function handEmoji(move){return move==="حجرة"?"✊":move==="ورقة"?"✋":"✌️";}
 function playRPS(user){
