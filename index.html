@@ -187,14 +187,21 @@ weekday:"long",year:"numeric",month:"long",day:"numeric"
 updateClock();
 setInterval(updateClock,1000);
 
+let robotSpeaking=false;
 function say(message){
 if(!("speechSynthesis" in window)) return;
+robotSpeaking=true;
+if(window.m01Recognition){try{window.m01Recognition.stop();}catch(error){}}
 speechSynthesis.cancel();
 const voice = new SpeechSynthesisUtterance(message);
 voice.lang = "ar-EG";
 voice.rate = 0.9;
 voice.onstart = ()=>robot.classList.add("talking");
-voice.onend = voice.onerror = ()=>robot.classList.remove("talking");
+voice.onend = voice.onerror = ()=>{
+ robot.classList.remove("talking");
+ robotSpeaking=false;
+ setTimeout(()=>{if(window.m01MicEnabled)startListening();},500);
+};
 speechSynthesis.speak(voice);
 }
 
@@ -327,6 +334,8 @@ $("status").textContent="حصل خطأ في البحث";
 }
 
 function startListening(){
+if(robotSpeaking || !window.m01MicEnabled) return;
+if(window.m01Recognition){try{window.m01Recognition.start();return;}catch(error){if(error.name==="InvalidStateError")return;}}
 const SpeechRecognition=
 window.SpeechRecognition || window.webkitSpeechRecognition;
 
@@ -338,7 +347,7 @@ return;
 
 const recognition=new SpeechRecognition();
 recognition.lang="ar-EG";
-recognition.continuous=false;
+recognition.continuous=true;
 recognition.interimResults=false;
 
 $("voiceStatus").textContent="سامعك... اتكلم.";
@@ -514,17 +523,34 @@ say("معلش، لسه ما فهمتش قصدك. جرب تقول: يلا نلع�
 
 };
 
-recognition.onerror=function(){
-$("voiceStatus").textContent="ما سمعتكش كويس. جرّب تاني.";
+recognition.onerror=function(event){
+if(event.error==="not-allowed" || event.error==="service-not-allowed"){
+ window.m01MicEnabled=false;
+ $("voiceStatus").textContent="اسمح للمتصفح باستخدام المايك، وبعدها اضغط أي مكان في الشاشة.";
+}else if(event.error!=="no-speech" && event.error!=="aborted"){
+ $("voiceStatus").textContent="في مشكلة في المايك. هحاول أشغله تاني.";
+}
 };
 
 recognition.onend=function(){
 $("voiceBtn").disabled=false;
+if(window.m01MicEnabled && !robotSpeaking){clearTimeout(window.m01MicRestart);window.m01MicRestart=setTimeout(()=>startListening(),700);}
 };
 
 $("voiceBtn").disabled=true;
-recognition.start();
+window.m01Recognition=recognition;
+try{recognition.start();}catch(error){}
 }
+window.m01MicEnabled=true;
+function enableAlwaysListening(){
+ if(!window.m01MicEnabled)return;
+ startListening();
+}
+window.addEventListener("load",()=>setTimeout(enableAlwaysListening,900));
+document.addEventListener("click",enableAlwaysListening,{passive:true});
+document.addEventListener("visibilitychange",()=>{
+ if(!document.hidden && window.m01MicEnabled && !robotSpeaking)startListening();
+});
 function showGames(){
  robot.classList.remove("xoFace");
  stopRPSCamera();
