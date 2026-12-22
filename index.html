@@ -376,6 +376,24 @@ goToSleep();
 return;
 }
 
+if(/الساعة كام|كام الساعة|قول الوقت|الوقت دلوقتي/.test(command)){
+ const now=new Date();
+ say("الساعة دلوقتي "+now.toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"}));
+ return;
+}
+if(/النهارده كام|التاريخ ايه|التاريخ إيه|قول التاريخ/.test(command)){
+ const now=new Date();
+ say("النهارده "+now.toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric"}));
+ return;
+}
+if(/الغى المنبه|إلغاء المنبه|اقفل المنبه|وقف المنبه/.test(command)){
+ cancelM01Alarm();
+ return;
+}
+if(/ساعدني|اعرف تعمل ايه|بتعرف تعمل ايه/.test(command)){
+ say("أقدر أقولك الطقس والوقت، وألعب معاك إكس أو وحجرة ورقة مقص، وأحكيلك نكتة أو قصة. ولسه بتعلم حاجات جديدة.");
+ return;
+}
 if(/الطقس|الجو|الحرارة|درجة الحرارة/.test(command)){
 const temp=$("temp").textContent;
 const weather=$("weather").textContent;
@@ -447,7 +465,8 @@ say("اختار حجرة أو ورقة أو مقص.");
 return;
 }
 if(/نكتة|قول نكتة/.test(command)){
-say("مرة واحد راح للدكتور قاله كل ما أشرب شاي عيني بتوجعني، قاله شيل المعلقة من الكوباية!");
+const jokes=["مرة واحد راح للدكتور قاله كل ما أشرب شاي عيني بتوجعني، قاله شيل المعلقة من الكوباية!","مرة كمبيوتر عطس، قالوله مالك؟ قالهم عندي فيروس!","مرة واحد اشترى سرير دورين، نام في الدور التاني عشان يبقى فوق مستوى الأحداث!"];
+say(jokes[Math.floor(Math.random()*jokes.length)]);
 return;
 }
 if(/احكيلي قصة|احكي قصة|قصة/.test(command)){
