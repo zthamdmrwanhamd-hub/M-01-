@@ -353,7 +353,9 @@ recognition.interimResults=false;
 $("voiceStatus").textContent="سامعك... اتكلم.";
 
 recognition.onresult=function(event){
-const question=event.results[0][0].transcript.trim();
+const latest=event.results[event.results.length-1];
+if(!latest || !latest.isFinal)return;
+const question=latest[0].transcript.trim();
 $("voiceStatus").textContent="إنت قلت: "+question;
 const command=question.replace(/[؟!.,]/g,"");
 
