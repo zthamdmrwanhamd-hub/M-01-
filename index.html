@@ -375,9 +375,7 @@ const move = moves.find(([pattern])=>pattern.test(command));
 if(move){ playXO(move[1]); return; }
 }
 if(document.getElementById("rpsGame")){
-if(/حجرة|حجر/.test(command)){playRPS("حجرة");return;}
-if(/ورقة/.test(command)){playRPS("ورقة");return;}
-if(/مقص/.test(command)){playRPS("مقص");return;}
+if(/حجرة ورقة مقص|حجر ورقة مقص|يلا نلعب|ابدأ|ابدئي/.test(command)){startHandRound();return;}
 }
 
 if(/اصحى|اصحي|قوم|استيقظ/.test(command)){
@@ -492,19 +490,18 @@ say("وإنت كمان وحشتني!");
 return;
 }
 
+if(/(?:يلا نلعب|تعالى نلعب|ابدأ لعبة|نلعب).*(?:اكس او|إكس أو|xo)|(?:اكس او|إكس أو|xo).*(?:يلا نلعب|تعالى نلعب|نلعب)|^(?:اكس او|إكس أو|xo)$/.test(command)){
+showXO();
+say("يلا نلعب إكس أو! إنت X. قول رقم الخانة من واحد لتسعة.");
+return;
+}
+if(/(?:يلا نلعب|تعالى نلعب|ابدأ لعبة|نلعب).*(?:حجرة ورقة مقص|حجر ورقة مقص)|(?:حجرة ورقة مقص|حجر ورقة مقص).*(?:يلا نلعب|تعالى نلعب|نلعب)|^(?:حجرة ورقة مقص|حجر ورقة مقص)$/.test(command)){
+showRPS();
+return;
+}
 if(/يلا نلعب|تعالى نلعب|نلعب/.test(command)){
 showGames();
-say("يلا بينا"+(ownerName?" يا "+ownerName:"")+"! اختار اللعبة اللي تحبها من الشاشة.");
-return;
-}
-if(/اكس او|إكس أو|xo/.test(command)){
-showXO();
-say("يلا نلعب إكس أو!");
-return;
-}
-if(/حجرة ورقة مقص|حجر ورقة مقص/.test(command)){
-showRPS();
-say("اختار حجرة أو ورقة أو مقص.");
+say("قول اسم اللعبة اللي عايز تلعبها.");
 return;
 }
 if(/نكتة|قول نكتة/.test(command)){
@@ -569,9 +566,15 @@ function showRPS(){
  const oldXO=document.getElementById("xoGame"); if(oldXO) oldXO.remove();
  const old=document.getElementById("rpsGame"); if(old) old.remove();
  const game=document.createElement("div"); game.id="rpsGame"; game.className="card";
- game.innerHTML='<h2>حجرة ورقة مقص</h2><video id="rpsCamera" autoplay muted playsinline></video><div id="cameraStatus">اضغط تشغيل الكاميرا واسمح للمتصفح</div><button onclick="startRPSCamera()">تشغيل الكاميرا</button><div class="handPanel"><div>إنت<div id="userHand" class="handEmoji">❔</div></div><div>M-01<div id="botHand" class="handEmoji">❔</div></div></div><div id="rpsStatus">شغّل الكاميرا، وبعدها اضغط العب بإيدك واظهر الإشارة قدامها</div><button onclick="armHandRPS()">العب بإيدك</button><button onclick="playRPS(&quot;حجرة&quot;)">✊ حجرة</button><button onclick="playRPS(&quot;ورقة&quot;)">✋ ورقة</button><button onclick="playRPS(&quot;مقص&quot;)">✌️ مقص</button><button onclick="showGames()">رجوع للألعاب</button>';
+ game.innerHTML='<h2>حجرة ورقة مقص</h2><video id="rpsCamera" autoplay muted playsinline></video><div id="cameraStatus">بفتح الكاميرا...</div><div class="handPanel"><div>إنت<div id="userHand" class="handEmoji">✊✋✌️</div></div><div>M-01<div id="botHand" class="handEmoji">🤖</div></div></div><div id="rpsStatus">جهّز إيدك قدام الكاميرا. لما أقول حجرة ورقة مقص ورّيني إشارتك.</div><button onclick="showGames()">رجوع للألعاب</button>';
  document.body.appendChild(game);
- startRPSCamera();
+ startRPSCamera().then(()=>startHandRound());
+}
+function startHandRound(){
+ const game=document.getElementById("rpsGame");
+ if(!game)return;
+ armHandRPS();
+ say("يلا بينا! حجرة ورقة مقص... وريني اختيارك بإيدك!");
 }
 let rpsStream=null;
 async function startRPSCamera(){
@@ -660,7 +663,7 @@ async function armHandRPS(){
    if(handDetector.initialize) await handDetector.initialize();
   }
   handCandidate="";handStableFrames=0;handGameArmed=true;
-  setHandStatus("جاهز! قرّب إيدك وخلي الكف ظاهر بالكامل قدام الكاميرا.");
+  setHandStatus("جاهز! استنى ما أقول حجرة ورقة مقص، واظهر إشارتك قدام الكاميرا.");
   const scan=async()=>{
    if(!handGameArmed)return;
    if(video.readyState>=2 && !handLoopBusy){
@@ -713,7 +716,7 @@ function showXO(){
   game.innerHTML = `
     <h2>لعبة XO مع M-01</h2>
     <div id="xoBoard" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div>
-    <div id="xoStatus">اختار خانة وابدأ اللعب!</div>
+    <div id="xoStatus">إنت X وأنا O. قول رقم الخانة من 1 لـ 9، وأنا هختار مكاني.</div>
     <button onclick="showXO()">لعبة جديدة</button>
   `;
 
