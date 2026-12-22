@@ -92,7 +92,7 @@ video#rpsCamera{display:block;width:100%;max-height:300px;object-fit:contain;bac
 <div id="status"></div>
 </div>
 
-<div class="card">
+<div class="card" id="voiceCard" style="display:none">
 <h2>اتكلم مع M-01</h2>
 <button id="voiceBtn" onclick="startListening()">
 اتكلم مع M-01 🎙️
@@ -191,7 +191,6 @@ let robotSpeaking=false;
 function say(message){
 if(!("speechSynthesis" in window)) return;
 robotSpeaking=true;
-if(window.m01Recognition){try{window.m01Recognition.stop();}catch(error){}}
 speechSynthesis.cancel();
 const voice = new SpeechSynthesisUtterance(message);
 voice.lang = "ar-EG";
@@ -353,6 +352,7 @@ recognition.interimResults=false;
 $("voiceStatus").textContent="سامعك... اتكلم.";
 
 recognition.onresult=function(event){
+if(robotSpeaking)return;
 const latest=event.results[event.results.length-1];
 if(!latest || !latest.isFinal)return;
 const question=latest[0].transcript.trim();
