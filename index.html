@@ -562,11 +562,17 @@ async function startRPSCamera(){
   await video.play();
   if(status) status.textContent="الكاميرا شغالة — حط إيدك قدامها والعب";
   const track=rpsStream.getVideoTracks()[0];
-  if(track && track.onended) track.onended=()=>{if(status)status.textContent="الكاميرا اتقفلت";};
+  if(track) track.onended=()=>{handGameArmed=false;cancelAnimationFrame(handFrameRequest);rpsStream=null;if(status)status.textContent="الكاميرا اتقفلت. شغّلها تاني لو حابب تكمل.";};
  }catch(error){
   if(status) status.textContent="اسمح للمتصفح باستخدام الكاميرا وجرب تاني";
  }
 }
+window.addEventListener("pagehide",()=>{
+ handGameArmed=false;
+ cancelAnimationFrame(handFrameRequest);
+ if(rpsStream){rpsStream.getTracks().forEach(track=>track.stop());rpsStream=null;}
+ if("speechSynthesis" in window) speechSynthesis.cancel();
+});
 function stopRPSCamera(){
  handGameArmed=false;
  handCandidate="";handStableFrames=0;
