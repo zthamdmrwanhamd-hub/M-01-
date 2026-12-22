@@ -178,7 +178,7 @@ let sleepTimer = null;
 function updateClock(){
 const now = new Date();
 $("clock").textContent = now.toLocaleTimeString("ar-EG",{
-hour:"2-digit",minute:"2-digit"
+hour:"2-digit",minute:"2-digit",hour12:true
 });
 $("date").textContent = now.toLocaleDateString("ar-EG",{
 weekday:"long",year:"numeric",month:"long",day:"numeric"
@@ -384,6 +384,13 @@ goToSleep();
 return;
 }
 
+if(/اقفل الكاميرا|وقف الكاميرا|اطفي الكاميرا/.test(command)){
+ stopRPSCamera();
+ const cameraStatus=document.getElementById("cameraStatus");
+ if(cameraStatus)cameraStatus.textContent="قفلت الكاميرا.";
+ say("تمام، قفلت الكاميرا.");
+ return;
+}
 if(/الساعة كام|كام الساعة|قول الوقت|الوقت دلوقتي/.test(command)){
  const now=new Date();
  say("الساعة دلوقتي "+now.toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"}));
