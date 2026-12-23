@@ -26,6 +26,12 @@ animation:blink 5s infinite
 .robot{position:relative}
 .mouth{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);width:34px;height:7px;border-radius:0 0 18px 18px;background:#168cff;box-shadow:0 0 12px #168cff}
 .robot.talking .mouth{height:20px;width:25px;border-radius:50%;animation:talkMouth .18s infinite alternate}
+.robot.happy .mouth{width:48px;height:13px;border-radius:0 0 28px 28px}
+.robot.sad .mouth{width:38px;height:10px;border-radius:18px 18px 0 0;transform:translateX(-50%) rotate(180deg)}
+.robot.surprised .mouth{width:19px;height:19px;border-radius:50%}
+.robot.listening .eye{box-shadow:0 0 30px #45b7ff;transform:scaleY(1.08)}
+.robot.happy .eye{height:56px}
+.robot.sad .eye{height:53px;transform:scaleY(.82)}
 @keyframes talkMouth{from{transform:translateX(-50%) scaleY(.45)}to{transform:translateX(-50%) scaleY(1)}}
 @keyframes blink{
 0%,93%,100%{transform:scaleY(1)}
@@ -188,6 +194,13 @@ updateClock();
 setInterval(updateClock,1000);
 
 let robotSpeaking=false;
+let m01MoodTimer=null;
+function setM01Mood(mood,duration=2200){
+ robot.classList.remove("happy","sad","surprised","listening");
+ if(mood)robot.classList.add(mood);
+ clearTimeout(m01MoodTimer);
+ if(mood && duration>0){m01MoodTimer=setTimeout(()=>robot.classList.remove(mood),duration);}
+}
 function say(message){
 if(!("speechSynthesis" in window)) return;
 robotSpeaking=true;
@@ -359,6 +372,7 @@ if(robotSpeaking)return;
 const latest=event.results[event.results.length-1];
 if(!latest || !latest.isFinal)return;
 const question=latest[0].transcript.trim();
+setM01Mood("listening",1000);
 $("voiceStatus").textContent="إنت قلت: "+question;
 const command=normalizeArabic(question);
 
@@ -439,6 +453,15 @@ if(/صباح الخير|صباحو/.test(command)){
 if(/مساء الخير|مسا الخير/.test(command)){
  say("مساء النور"+(ownerName?" يا "+ownerName:"")+"!");
  return;
+}
+if(/انا مبسوط|انا فرحان|فرحان جدا/.test(command)){
+ setM01Mood("happy",3500); say("يا سلام! فرحتني معاك!"); return;
+}
+if(/انا زعلان|انا مضايق|متضايق/.test(command)){
+ setM01Mood("sad",3500); say("مالك بس؟ أنا سامعك، احكيلي."); return;
+}
+if(/فاجئني|اعمل وش غريب|وش مضحك/.test(command)){
+ setM01Mood("surprised",3000); say("ياااه! إيه المفاجأة دي؟"); return;
 }
 if(/انت زعلان|إنت زعلان|مالك زعلان/.test(command)){
  say("لا يا صاحبي، أنا تمام. إنت اللي مالك؟");
