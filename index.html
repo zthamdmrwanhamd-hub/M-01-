@@ -257,12 +257,21 @@ function sendOfflineMessage(){
  const reply=localOfflineReply(message);addOfflineLine("bot",reply);say(reply);
 }
 
+function getM01EgyptianVoice(){
+ const voices=speechSynthesis.getVoices();
+ return voices.find(item=>/^ar[-_]EG$/i.test(item.lang)) || voices.find(item=>/egypt|مصر/i.test(item.name));
+}
+if("speechSynthesis" in window){
+ speechSynthesis.addEventListener("voiceschanged",()=>getM01EgyptianVoice());
+}
 function say(message){
 if(!("speechSynthesis" in window)) return;
 robotSpeaking=true;
 speechSynthesis.cancel();
 const voice = new SpeechSynthesisUtterance(message);
 voice.lang = "ar-EG";
+const egyptianVoice=getM01EgyptianVoice();
+if(egyptianVoice)voice.voice=egyptianVoice;
 voice.rate = 0.9;
 voice.onstart = ()=>robot.classList.add("talking");
 voice.onend = voice.onerror = ()=>{
