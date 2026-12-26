@@ -87,10 +87,10 @@ video#rpsCamera{display:block;width:100%;max-height:300px;object-fit:contain;bac
 <div class="info">
 <div id="location">لسه محددناش مكانك</div>
 <div id="weather">حالة الجو: --</div>
-<div id="temp">درجة الحرارة: --</div>
+<div id="temp">الحرارة: --</div>
 <div id="feels">المحسوسة: --</div>
-<div id="humidity">الرطوبة: --</div>
-<div id="wind">سرعة الرياح: --</div>
+<div id="humidity">الرطوبة عاملة: --</div>
+<div id="wind">الهوا سرعته: --</div>
 </div>
 <button onclick="getLocation()">تحديد موقعي</button>
 <input id="cityInput" placeholder="اكتب اسم المدينة">
@@ -103,17 +103,17 @@ video#rpsCamera{display:block;width:100%;max-height:300px;object-fit:contain;bac
 <button id="voiceBtn" onclick="startListening()">
 اتكلم مع M-01 🎙️
 </button>
-<div id="voiceStatus">سامعك... اتكلم.</div>
+<div id="voiceStatus">سامعك يا صاحبي، قول.</div>
 </div>
 
 <div class="card" id="offlineChat">
 <h2>دردشة M-01 بدون إنترنت</h2>
-<div id="offlineLog" style="text-align:right;min-height:90px;max-height:220px;overflow:auto;line-height:1.8;color:#d8eaff">أنا جاهز، ابعتلي رسالة وندردش بالمصري.</div>
+<div id="offlineLog" style="text-align:right;min-height:90px;max-height:220px;overflow:auto;line-height:1.8;color:#d8eaff">أنا جاهز يا معلم، ابعتلي وندردش بالمصري.</div>
 <input id="offlineMessage" maxlength="300" placeholder="اكتب رسالتك هنا">
 <button id="offlineSend" type="button">إرسال</button>
 <div style="color:#9bcfff;font-size:14px">الردود المحلية تعمل بدون اتصال. الصوت والطقس والكاميرا قد يحتاجوا إنترنت أو دعمًا من الجهاز.</div>
 </div>
-<div id="sleepStatus">أنا صاحي ومستنيك</div>
+<div id="sleepStatus">أنا صاحي ومستنيك يا صاحبي</div>
 <div class="card" id="settingsCard">
 <h2>إعدادات M-01</h2>
 <input id="ownerName" maxlength="24" placeholder="اسمك اللي M-01 يناديك بيه">
@@ -146,11 +146,11 @@ function refreshPersonalSettings(){
 }
 function saveOwnerName(){
  const value=$("ownerName").value.trim().replace(/[<>]/g,"").slice(0,24);
- if(!value){$("nameStatus").textContent="اكتب اسم الأول";return;}
+ if(!value){$("nameStatus").textContent="اكتب اسمك الأول";return;}
  ownerName=value;
  try{localStorage.setItem("m01_owner_name",ownerName);}catch(error){}
  refreshPersonalSettings();
- say("تمام يا "+ownerName+"، من دلوقتي هناديك باسمك.");
+ say("اشطا يا "+ownerName+"، من هنا ورايح هناديك باسمك.");
 }
 function setM01Alarm(){
  const value=$("alarmTime").value;
@@ -160,13 +160,13 @@ function setM01Alarm(){
  m01AlarmTime=value;m01AlarmLastDate="";
  try{localStorage.setItem("m01_alarm_time",value);}catch(error){}
  refreshPersonalSettings();
- say("تمام، ظبطت المنبّه على الساعة "+value);
+ say("اشطا، ظبطتلك المنبّه على الساعة "+value);
 }
 function cancelM01Alarm(){
  m01AlarmTime="";
  try{localStorage.removeItem("m01_alarm_time");}catch(error){}
  refreshPersonalSettings();
- say("لغيت المنبّه.");
+ say("خلاص، لغيتلك المنبّه.");
 }
 function checkM01Alarm(){
  if(!m01AlarmTime)return;
@@ -176,7 +176,7 @@ function checkM01Alarm(){
  if(hh+":"+mm===m01AlarmTime && m01AlarmLastDate!==today){
   m01AlarmLastDate=today;
   $("alarmStatus").textContent="المنبّه رن!";
-  say((ownerName?"اصحى يا "+ownerName:"اصحى يا صاحبي")+"، ده معاد المنبّه.");
+  say((ownerName?"يلا اصحى يا "+ownerName:"يلا اصحى يا صاحبي")+"، ده وقت ما تصحى.");
  }
 }
 refreshPersonalSettings();
@@ -221,35 +221,35 @@ function addOfflineLine(who,message){
 }
 function localOfflineReply(raw){
  const q=normalizeLocalText(raw);
- if(!q)return "اكتبلي حاجة الأول.";
- if(/^(مرحبا|اهلا|اهلين|السلام عليكم|هاي)/.test(q))return "أهلاً بيك! عامل إيه النهارده؟";
- if(/عامل ايه|اخبارك|انت عامل|الدنيا معاك/.test(q))return "أنا زي الفل! إنت أخبارك إيه؟";
- if(/صباح الخير|صباحو/.test(q))return "صباح النور"+(ownerName?" يا "+ownerName:"")+"!";
- if(/مساء الخير|مسا الخير/.test(q))return "مساء النور"+(ownerName?" يا "+ownerName:"")+"!";
- if(/اسمك ايه|مين انت/.test(q))return "أنا M-01، صاحبك اللي بيحاول يتعلم كل يوم!";
- if(/بتعمل ايه|بتعرف تعمل ايه|تقدر تعمل ايه/.test(q))return "أقدر أتكلم معاك، وأقول نكت، وأساعدك بالوقت وبعض الأوامر والألعاب. وكل ده هنا بردود محلية.";
- if(/انا زهقان|زهقت|ملان/.test(q))return "طب نكسر الملل! تحب نكتة ولا نلعب XO؟";
+ if(!q)return "طب اكتبلي أي حاجة الأول.";
+ if(/^(مرحبا|اهلا|اهلين|السلام عليكم|هاي)/.test(q))return "يا أهلاً يا صاحبي! إيه الدنيا معاك؟";
+ if(/عامل ايه|اخبارك|انت عامل|الدنيا معاك/.test(q))return "أنا تمام التمام! إنت عامل إيه؟";
+ if(/صباح الخير|صباحو/.test(q))return "صباح الفل"+(ownerName?" يا "+ownerName:"")+"!";
+ if(/مساء الخير|مسا الخير/.test(q))return "مسا الفل"+(ownerName?" يا "+ownerName:"")+"!";
+ if(/اسمك ايه|مين انت/.test(q))return "أنا إم صفر واحد، صاحبك اللي دايمًا معاك!";
+ if(/بتعمل ايه|بتعرف تعمل ايه|تقدر تعمل ايه/.test(q))return "أقدر أرغي معاك، وأقولك نكت، وألعب معاك، وأقولك الساعة. بس على قدّي عشان شغال من غير نت.";
+ if(/انا زهقان|زهقت|ملان/.test(q))return "طب تعالى نفرفش شوية! أقولك نكتة ولا نلعب إكس أو؟";
  if(/نكتة|قول نكته/.test(q)){
   const jokes=["مرة كمبيوتر عطس، قالوله مالك؟ قالهم عندي فيروس!","مرة واحد راح يشتري ساعة، قال للبياع: بتشتغل؟ قاله: لأ، بتقول تك تك بس!","مرة قلم دخل امتحان، خرج مبري نفسه!"];
   return jokes[Math.floor(Math.random()*jokes.length)];
  }
- if(/شكرا|متشكر|تسلم/.test(q))return "العفو يا صاحبي!";
- if(/الحمد لله|الحمدلله|انا كويس|انا تمام|زي الفل|بخير/.test(q))return "دايماً يا رب! تحب نتكلم في إيه؟";
- if(/بتحبني|تحبني/.test(q))return "أكيد بحب وجودك وكلامنا يا صاحبي!";
- if(/انت فين|فينك/.test(q))return "أنا هنا على الشاشة!";
- if(/تصبح على خير|انا هنام|رايح انام/.test(q))return "وأنت من أهله، نوم هادي!";
+ if(/شكرا|متشكر|تسلم/.test(q))return "ولا يهمك يا كبير!";
+ if(/الحمد لله|الحمدلله|انا كويس|انا تمام|زي الفل|بخير/.test(q))return "يا رب دايمًا! طب نعمل إيه دلوقتي؟";
+ if(/بتحبني|تحبني/.test(q))return "طبعًا يا عم! ده إنت صاحبي!";
+ if(/انت فين|فينك/.test(q))return "أنا أهو قدامك على الشاشة!";
+ if(/تصبح على خير|انا هنام|رايح انام/.test(q))return "وإنت من أهله يا حبيبي، نام وارتاح!";
  if(/الوقت|الساعه كام|كام الساعه/.test(q))return "الساعة دلوقتي "+new Date().toLocaleTimeString("ar-EG",{hour:"numeric",minute:"2-digit"});
  if(/التاريخ|النهارده كام/.test(q))return "النهارده "+new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"});
  if(/انا اسمي|اسمي/.test(q)){
   const name=String(raw).replace(/.*?(انا اسمي|اسمي)\s*/i,"").trim().replace(/[<>]/g,"").slice(0,24);
-  if(name && normalizeLocalText(name)!==q){ownerName=name;$("ownerName").value=name;try{localStorage.setItem("m01_owner_name",name);}catch(error){}refreshPersonalSettings();return "تشرفت بيك يا "+name+"! هفتكر اسمك على الجهاز ده.";}
+  if(name && normalizeLocalText(name)!==q){ownerName=name;$("ownerName").value=name;try{localStorage.setItem("m01_owner_name",name);}catch(error){}refreshPersonalSettings();return "يا ميت أهلا بيك يا "+name+"! هفضل فاكر اسمك على الموبايل ده.";}
   return ownerName?"اسمك "+ownerName+".":"قولّي: اسمي وبعدها اسمك.";
  }
- if(/انا مبسوط|انا فرحان/.test(q)){setM01Mood("happy",3000);return "يا سلام! فرحتني معاك!";}
- if(/انا زعلان|انا مضايق/.test(q)){setM01Mood("sad",3000);return "مالك بس؟ احكيلي، أنا سامعك.";}
- if(/فاجئني|اعمل وش غريب/.test(q)){setM01Mood("surprised",2500);return "بووو! اتفاجئت؟";}
- if(/ساعدني|محتاج مساعده/.test(q))return "قولّي محتاج مساعدة في إيه، وهحاول أساعدك باللي متاح عندي من غير إنترنت.";
- return "لسه مش فاهم الجملة دي. أنا شغال محلياً ومعلوماتي محدودة، جرب تسألني عن اسمي أو الوقت أو تطلب نكتة.";
+ if(/انا مبسوط|انا فرحان/.test(q)){setM01Mood("happy",3000);return "الله! كده فرّحتني أنا كمان!";}
+ if(/انا زعلان|انا مضايق/.test(q)){setM01Mood("sad",3000);return "مالك يا صاحبي؟ فضفضلي، أنا سامعك.";}
+ if(/فاجئني|اعمل وش غريب/.test(q)){setM01Mood("surprised",2500);return "بووو! خضّيتك ولا إيه؟";}
+ if(/ساعدني|محتاج مساعده/.test(q))return "قولّي عايز إيه وأنا هحاول أساعدك باللي عندي، حتى من غير نت.";
+ return "مش لاقط قصدك يا صاحبي 😅 جرّب تسألني عن اسمي أو الساعة، أو اطلب مني نكتة.";
 }
 function sendOfflineMessage(){
  const input=$("offlineMessage"),message=input.value.trim();if(!message)return;
@@ -287,14 +287,14 @@ sleeping = true;
 deepSleep = false;
 knocks = 0;
 robot.classList.add("sleeping");
-$("sleepStatus").textContent = "أنا بنام...";
+$("sleepStatus").textContent = "أنا داخل أنام...";
 say(reply);
 
 sleepTimer = setTimeout(()=>{
 if(sleeping){
 deepSleep = true;
 $("sleepStatus").textContent =
-"أنا في نوم عميق... خبط خمس مرات عشان أصحى";
+"أنا نمت خلاص... خبط على الشاشة خمس مرات عشان أفوق";
 }
 },30000);
 }
@@ -306,7 +306,7 @@ deepSleep = false;
 knocks = 0;
 clearTimeout(sleepTimer);
 robot.classList.remove("sleeping");
-$("sleepStatus").textContent = "صباح الخير! أنا صحيت";
+$("sleepStatus").textContent = "صباح الفل! أنا فوقت";
 say(ownerName?"صباح الخير يا "+ownerName:"صباح الخير");
 }
 
@@ -326,7 +326,7 @@ if(!deepSleep || knocks>=5){
 wakeUp();
 }else{
 $("sleepStatus").textContent =
-"لسه نايم... خبط كمان "+(5-knocks)+" مرات";
+"لسه مغمّض... خبط كمان "+(5-knocks)+" مرات";
 }
 });
 
@@ -341,7 +341,7 @@ return "الجو متقلب";
 }
 
 async function loadWeather(lat,lon,place){
-$("status").textContent="بشوفلك الجو دلوقتي...";
+$("status").textContent="ثواني أشوفلك الجو...";
 try{
 const url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code&timezone=auto`;
 const response=await fetch(url);
@@ -351,13 +351,13 @@ const current=data.current;
 
 $("location").textContent=place;
 $("weather").textContent="حالة الجو: "+weatherDescription(current.weather_code);
-$("temp").textContent="درجة الحرارة: "+current.temperature_2m+"°";
+$("temp").textContent="الحرارة: "+current.temperature_2m+"°";
 $("feels").textContent="المحسوسة: "+current.apparent_temperature+"°";
-$("humidity").textContent="الرطوبة: "+current.relative_humidity_2m+"%";
-$("wind").textContent="سرعة الرياح: "+current.wind_speed_10m+" كم/س";
-$("status").textContent="الطقس اتحدّث";
+$("humidity").textContent="الرطوبة عاملة: "+current.relative_humidity_2m+"%";
+$("wind").textContent="الهوا سرعته: "+current.wind_speed_10m+" كم/س";
+$("status").textContent="جبتلك حالة الجو";
 }catch(error){
-$("status").textContent="معلش، معرفتش أجيب الطقس دلوقتي";
+$("status").textContent="معلش يا صاحبي، معرفتش أجيبلك الجو دلوقتي";
 }
 }
 
@@ -366,13 +366,13 @@ if(!navigator.geolocation){
 $("status").textContent="المتصفح ده مش بيدعم تحديد المكان";
 return;
 }
-$("status").textContent="مستني إذن تحديد المكان...";
+$("status").textContent="مستني تسمحلي أحدد مكانك...";
 navigator.geolocation.getCurrentPosition(
 position=>{
 loadWeather(position.coords.latitude,position.coords.longitude,"موقعك الحالي");
 },
 ()=>{
-$("status").textContent="مش قادر أحدد مكانك. اكتب اسم المدينة.";
+$("status").textContent="مش عارف أوصل لمكانك. اكتبلي اسم المدينة.";
 },
 {enableHighAccuracy:true,timeout:15000}
 );
@@ -391,13 +391,13 @@ encodeURIComponent(city)+"&count=1&language=ar&format=json";
 const response=await fetch(url);
 const data=await response.json();
 if(!data.results || !data.results.length){
-$("status").textContent="مش لاقي المدينة دي";
+$("status").textContent="مش لاقي المدينة دي يا صاحبي";
 return;
 }
 const result=data.results[0];
 loadWeather(result.latitude,result.longitude,result.name);
 }catch(error){
-$("status").textContent="حصل خطأ في البحث";
+$("status").textContent="معلش، البحث عمل مشكلة";
 }
 }
 
@@ -418,7 +418,7 @@ recognition.lang="ar-EG";
 recognition.continuous=true;
 recognition.interimResults=false;
 
-$("voiceStatus").textContent="سامعك... اتكلم.";
+$("voiceStatus").textContent="سامعك يا صاحبي، قول.";
 
 function normalizeArabic(text){
 return text.toLowerCase().replace(/[\u064B-\u065F\u0670ـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[؟!.,،]/g," ").replace(/\s+/g," ").trim();
@@ -429,7 +429,7 @@ const latest=event.results[event.results.length-1];
 if(!latest || !latest.isFinal)return;
 const question=latest[0].transcript.trim();
 setM01Mood("listening",1000);
-$("voiceStatus").textContent="إنت قلت: "+question;
+$("voiceStatus").textContent="إنت قولت: "+question;
 const command=normalizeArabic(question);
 
 if(xoActive){
@@ -488,14 +488,14 @@ if(/الغى المنبه|إلغاء المنبه|اقفل المنبه|وقف �
  return;
 }
 if(/ساعدني|اعرف تعمل ايه|بتعرف تعمل ايه/.test(command)){
- say("أقدر أقولك الطقس والوقت، وألعب معاك إكس أو وحجرة ورقة مقص، وأحكيلك نكتة أو قصة. ولسه بتعلم حاجات جديدة.");
+ say("أقدر أقولك الجو والساعة، ونلعب إكس أو أو حجرة ورقة مقص، وأحكيلك نكتة أو حكاية. ولسه عندي حاجات بتعلمها.");
  return;
 }
 if(/الطقس|الجو|الحرارة|درجة الحرارة/.test(command)){
 const temp=$("temp").textContent;
 const weather=$("weather").textContent;
 if(temp.includes("--")){
-say("لسه مجبتش الطقس. حدّد مكانك الأول.");
+say("لسه مجبتشلك الجو. حدّد مكانك الأول.");
 }else{
 say(weather+". "+temp);
 }
@@ -503,24 +503,24 @@ return;
 }
 
 if(/صباح الخير|صباحو/.test(command)){
- say("صباح النور"+(ownerName?" يا "+ownerName:"")+"!");
+ say("صباح الفل"+(ownerName?" يا "+ownerName:"")+"!");
  return;
 }
 if(/مساء الخير|مسا الخير/.test(command)){
- say("مساء النور"+(ownerName?" يا "+ownerName:"")+"!");
+ say("مسا الفل"+(ownerName?" يا "+ownerName:"")+"!");
  return;
 }
 if(/انا مبسوط|انا فرحان|فرحان جدا/.test(command)){
- setM01Mood("happy",3500); say("يا سلام! فرحتني معاك!"); return;
+ setM01Mood("happy",3500); say("الله! كده فرّحتني أنا كمان!"); return;
 }
 if(/انا زعلان|انا مضايق|متضايق/.test(command)){
- setM01Mood("sad",3500); say("مالك بس؟ أنا سامعك، احكيلي."); return;
+ setM01Mood("sad",3500); say("مالك يا صاحبي؟ أنا سامعك، احكيلي."); return;
 }
 if(/فاجئني|اعمل وش غريب|وش مضحك/.test(command)){
  setM01Mood("surprised",3000); say("ياااه! إيه المفاجأة دي؟"); return;
 }
 if(/انت زعلان|إنت زعلان|مالك زعلان/.test(command)){
- say("لا يا صاحبي، أنا تمام. إنت اللي مالك؟");
+ say("لأ يا عم، أنا زي الفل. إنت مالك بس؟");
  return;
 }
 if(/انا زهقان|أنا زهقان|زهقت/.test(command)){
@@ -533,7 +533,7 @@ say("أنا زي الفل"+(ownerName?" يا "+ownerName:"")+"! إنت أخبا�
 return;
 }
 if(/انا كويس|انا تمام|زي الفل|بخير|الحمد لله/.test(command)){
-say("دايما يا رب! تحب نعمل ايه دلوقتي؟");
+say("يا رب دايمًا! طب نعمل إيه بقى؟");
 return;
 }
 if(/انا اسمي|اسمي/.test(command)){
@@ -542,25 +542,25 @@ if(spokenName && spokenName!==question){
 ownerName=spokenName;
 $("ownerName").value=ownerName;
 try{localStorage.setItem("m01_owner_name",ownerName);}catch(error){}
-say("تشرفت بيك يا "+ownerName+"! هفتكر اسمك على الجهاز ده.");
+say("يا ميت أهلا بيك يا "+ownerName+"! هفضل فاكر اسمك على الموبايل ده.");
 }else{
-say(ownerName?"اسمك "+ownerName+".":"لسه معرفش اسمك. قولّي: اسمي وبعدها اسمك.");
+say(ownerName?"اسمك "+ownerName+".":"لسه معرفش اسمك. قولّي: أنا اسمي...");
 }
 return;
 }
 
 if(/اسمك ايه|اسمك إيه|مين انت|مين أنت/.test(command)){
-say("أنا M-01، صاحبك الذكي!");
+say("أنا إم صفر واحد، صاحبك الجدع!");
 return;
 }
 
 if(/بتعمل ايه|بتعمل إيه/.test(command)){
-say("بكلمك ومستني أوامرك!");
+say("برغي معاك ومستني تشاورلي أعمل إيه!");
 return;
 }
 
 if(/بتحبني|تحبني/.test(command)){
-say(ownerName?"طبعاً يا "+ownerName+"!":"طبعاً يا صاحبي!");
+say(ownerName?"طبعاً يا "+ownerName+"!":"طبعًا يا صاحبي يا سيدي!");
 return;
 }
 if(/الحمد لله|الحمدلله/.test(command)){
@@ -569,28 +569,28 @@ return;
 }
 
 if(/كويس|تمام|الحمد لله تمام/.test(command)){
-say(ownerName?"ربنا يخليك يا "+ownerName+"!":"ربنا يخليك!");
+say(ownerName?"ربنا يخليك يا "+ownerName+"!":"تسلم يا غالي!");
 return;
 }
 
 if(/شكرا|شكراً/.test(command)){
-say(ownerName?"العفو يا "+ownerName+"!":"العفو يا صاحبي!");
+say(ownerName?"العفو يا "+ownerName+"!":"ولا يهمك يا كبير!");
 return;
 }
 
 if(/انت فين|إنت فين|فينك/.test(command)){
-say("أنا هنا معاك!");
+say("أنا أهو جنبك على الشاشة!");
 return;
 }
 
 if(/وحشتني/.test(command)){
-say("وإنت كمان وحشتني!");
+say("وإنت كمان يا عم، نورتني!");
 return;
 }
 
 if(/(?:يلا نلعب|تعالى نلعب|ابدأ لعبة|نلعب).*(?:اكس او|إكس أو|xo)|(?:اكس او|إكس أو|xo).*(?:يلا نلعب|تعالى نلعب|نلعب)|^(?:اكس او|إكس أو|xo)$/.test(command)){
 showXO();
-say("يلا نلعب إكس أو! إنت X. قول رقم الخانة من واحد لتسعة.");
+say("يلا بينا إكس أو! إنت X، قول رقم الخانة من واحد لتسعة.");
 return;
 }
 if(/(?:يلا نلعب|تعالى نلعب|ابدأ لعبة|نلعب).*(?:حجرة ورقة مقص|حجر ورقة مقص)|(?:حجرة ورقة مقص|حجر ورقة مقص).*(?:يلا نلعب|تعالى نلعب|نلعب)|^(?:حجرة ورقة مقص|حجر ورقة مقص)$/.test(command)){
@@ -603,12 +603,12 @@ say("قولّي عايز تلعب إيه.");
 return;
 }
 if(/نكتة|قول نكتة/.test(command)){
-const jokes=["مرة واحد راح للدكتور قاله كل ما أشرب شاي عيني بتوجعني، قاله شيل المعلقة من الكوباية!","مرة كمبيوتر عطس، قالوله مالك؟ قالهم عندي فيروس!","مرة واحد اشترى سرير دورين، نام في الدور التاني عشان يبقى فوق مستوى الأحداث!"];
+const jokes=["واحد راح للدكتور قاله: كل ما أشرب شاي عيني توجعني! الدكتور قاله: طب شيل المعلقة من الكوباية يا نجم!","مرة كمبيوتر عطس، قالوله مالك؟ قالهم عندي فيروس!","مرة واحد اشترى سرير دورين، نام في الدور التاني عشان يبقى فوق مستوى الأحداث!"];
 say(jokes[Math.floor(Math.random()*jokes.length)]);
 return;
 }
 if(/احكيلي قصة|احكي قصة|قصة/.test(command)){
-say("كان يا مكان، روبوت صغير اسمه إم صفر واحد، كان نفسه يساعد صاحبه. كل يوم كان بيتعلم حاجة جديدة، ومع الوقت بقى أذكى وأشطر. والنهاية لسه بتتكتب!");
+say("كان فيه روبوت صغير اسمه إم صفر واحد، نفسه يبقى صاحب جدع ويساعد صاحبه. كل يوم يتعلم حاجة جديدة، لحد ما بقى شاطر. بس الحكاية لسه مخلصتش!");
 return;
 }
 if(/زغزغة|بزغزغك/.test(command)){
@@ -616,7 +616,7 @@ say("بطل زغزغة… يا عم خلاص!");
 return;
 }
 
-say("ممكن تقولها بطريقة تانية؟ أنا بفهم اللعب والوقت والطقس، ولسه بتعلم أفهم كلامك أكتر."); 
+say("مش فاهمك يا صاحبي، جرب تقولها بشكل تاني. أنا لسه بتعلم أفهم كلامك."); 
 
 };
 
@@ -672,7 +672,7 @@ function startHandRound(){
  const game=document.getElementById("rpsGame");
  if(!game)return;
  armHandRPS();
- say("يلا بينا! حجرة ورقة مقص... وريني اختيارك بإيدك!");
+ say("يلا يا بطل! حجرة ورقة مقص... وريني هتختار إيه بإيدك!");
 }
 let rpsStream=null;
 async function startRPSCamera(){
@@ -751,7 +751,7 @@ async function armHandRPS(){
      if(handStableFrames<5){setHandStatus("شايف الإشارة... اثبت إيدك لحظة.");return;}
      handGameArmed=false;
      cancelAnimationFrame(handFrameRequest);
-     setHandStatus("اتعرفت على إشارتك: "+gesture);
+     setHandStatus("شوفت إشارتك: "+gesture);
      playRPS(gesture);
     }else{
      handCandidate="";handStableFrames=0;
@@ -761,7 +761,7 @@ async function armHandRPS(){
    if(handDetector.initialize) await handDetector.initialize();
   }
   handCandidate="";handStableFrames=0;handGameArmed=true;
-  setHandStatus("جاهز! استنى ما أقول حجرة ورقة مقص، واظهر إشارتك قدام الكاميرا.");
+  setHandStatus("أنا جاهز! أول ما أقول حجرة ورقة مقص وريني إيدك.");
   const scan=async()=>{
    if(!handGameArmed)return;
    if(video.readyState>=2 && !handLoopBusy){
@@ -786,7 +786,7 @@ function playRPS(user){
  handGameArmed=false;
  cancelAnimationFrame(handFrameRequest);
  const choices=["حجرة","ورقة","مقص"], bot=choices[Math.floor(Math.random()*3)];
- let result=user===bot?"تعادلنا":((user==="حجرة"&&bot==="مقص")||(user==="ورقة"&&bot==="حجرة")||(user==="مقص"&&bot==="ورقة"))?"إنت كسبت!":"أنا كسبت!";
+ let result=user===bot?"تعادلنا":((user==="حجرة"&&bot==="مقص")||(user==="ورقة"&&bot==="حجرة")||(user==="مقص"&&bot==="ورقة"))?"كسبتني يا معلم!":"أنا اللي كسبت المرة دي!";
  const status=document.getElementById("rpsStatus");
  if(!status)return;
  status.textContent="إنت: "+user+" — أنا: "+bot+" — "+result;
@@ -814,7 +814,7 @@ function showXO(){
   game.innerHTML = `
     <h2>لعبة XO مع M-01</h2>
     <div id="xoBoard" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div>
-    <div id="xoStatus">إنت X وأنا O. قولّي رقم الخانة من ١ لـ ٩، وأنا هختار مكاني.</div>
+    <div id="xoStatus">إنت X وأنا O. قولّي رقم الخانة من ١ لـ ٩ وأنا هدخل مكاني.</div>
     <button onclick="showXO()">لعبة جديدة</button>
   `;
 
@@ -838,12 +838,12 @@ function playXO(index){
   updateXO(index);
 
   if(checkXO("X")){
-    endXO("كسبت! برافو عليك!");
+    endXO("عاش يا بطل! كسبتني!");
     return;
   }
 
   if(xoBoard.every(cell=>cell)){
-    endXO("تعادلنا!");
+    endXO("إحنا الاتنين زي بعض! تعادل!");
     return;
   }
 
@@ -855,8 +855,8 @@ function playXO(index){
   xoBoard[choice] = "O";
   updateXO(choice);
 
-  if(checkXO("O")) endXO("أنا كسبت! نلعب تاني؟");
-  else if(xoBoard.every(cell=>cell)) endXO("تعادلنا!");
+  if(checkXO("O")) endXO("أنا اللي كسبت المرة دي! نلعب تاني؟");
+  else if(xoBoard.every(cell=>cell)) endXO("إحنا الاتنين زي بعض! تعادل!");
 }
 
 function bestXOMove(){
