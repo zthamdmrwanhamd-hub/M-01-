@@ -119,6 +119,10 @@ video#rpsCamera{display:block;width:100%;max-height:300px;object-fit:contain;bac
 <input id="ownerName" maxlength="24" placeholder="اسمك اللي M-01 يناديك بيه">
 <button onclick="saveOwnerName()">حفظ الاسم</button>
 <div id="nameStatus" class="info">لسه ما حفظناش اسمك</div>
+<h2>رابط صوت M-01</h2>
+<input id="ttsUrl" type="url" placeholder="الصق رابط Gradio هنا">
+<button onclick="saveTTSUrl()">حفظ رابط الصوت</button>
+<div id="ttsStatus" class="info">الصوت الحالي: الرابط الافتراضي</div>
 <h2>المنبّه</h2>
 <input id="alarmTime" type="time">
 <button onclick="setM01Alarm()">ظبط المنبّه</button>
@@ -142,6 +146,8 @@ function refreshPersonalSettings(){
  if($("ownerName")) $("ownerName").value=ownerName;
  if($("nameStatus")) $("nameStatus").textContent=ownerName?"هندهلك باسم: "+ownerName:"لسه ما حفظناش اسمك";
  if($("alarmTime")) $("alarmTime").value=m01AlarmTime;
+ if($("ttsUrl")) $("ttsUrl").value=localStorage.getItem("m01_tts_url")||"";
+ if($("ttsStatus")) $("ttsStatus").textContent=localStorage.getItem("m01_tts_url")?"فيه رابط صوت محفوظ":"الصوت الحالي: الرابط الافتراضي";
  if($("alarmStatus")) $("alarmStatus").textContent=m01AlarmTime?"المنبّه متحدد على "+m01AlarmTime:"المنبّه لسه مش متظبط";
 }
 function saveOwnerName(){
@@ -151,6 +157,16 @@ function saveOwnerName(){
  try{localStorage.setItem("m01_owner_name",ownerName);}catch(error){}
  refreshPersonalSettings();
  say("اشطا يا "+ownerName+"، من هنا ورايح هناديك باسمك.");
+}
+function saveTTSUrl(){
+ const field=$("ttsUrl"),status=$("ttsStatus");
+ const value=field.value.trim().replace(/\/+$/,"");
+ if(!value || !/^https:\/\//i.test(value)){
+  status.textContent="حط رابط Gradio كامل ويبدأ بـ https://";
+  return;
+ }
+ try{localStorage.setItem("m01_tts_url",value);}catch(error){}
+ status.textContent="اتحفظ رابط الصوت. جرّب تخلي M-01 يتكلم.";
 }
 function setM01Alarm(){
  const value=$("alarmTime").value;
@@ -956,8 +972,9 @@ function endXO(message){
 <script type="module">
 import { Client } from "https://cdn.jsdelivr.net/npm/@gradio/client/dist/index.min.js";
 
-const M01_TTS_URL = "https://b7cce90e2f051f6b31.gradio.live";
+const DEFAULT_M01_TTS_URL = "https://b7cce90e2f051f6b31.gradio.live";
 let m01TTSClient = null;
+let m01TTSClientUrl = "";
 
 function egyptianPronunciation(text){
  const replacements = [
@@ -970,7 +987,11 @@ function egyptianPronunciation(text){
 }
 
 window.m01SpeakWithGradio = async function(message){
- if(!m01TTSClient) m01TTSClient = await Client.connect(M01_TTS_URL);
+ const M01_TTS_URL = (localStorage.getItem("m01_tts_url") || DEFAULT_M01_TTS_URL).replace(/\/+$/,"");
+ if(!m01TTSClient || m01TTSClientUrl !== M01_TTS_URL){
+  m01TTSClient = await Client.connect(M01_TTS_URL);
+  m01TTSClientUrl = M01_TTS_URL;
+ }
  const result = await m01TTSClient.predict("/make_audio",[egyptianPronunciation(message)]);
  const audioInfo = result && result.data && result.data[0];
  const audioUrl = typeof audioInfo === "string" ? audioInfo : audioInfo && audioInfo.url;
