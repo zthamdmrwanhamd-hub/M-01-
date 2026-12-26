@@ -268,18 +268,30 @@ function say(message){
 if(!("speechSynthesis" in window)) return;
 robotSpeaking=true;
 speechSynthesis.cancel();
-const voice = new SpeechSynthesisUtterance(message);
-voice.lang = "ar-EG";
-const egyptianVoice=getM01EgyptianVoice();
-if(egyptianVoice)voice.voice=egyptianVoice;
-voice.rate = 0.9;
-voice.onstart = ()=>robot.classList.add("talking");
-voice.onend = voice.onerror = ()=>{
+const finishSpeaking=()=>{
  robot.classList.remove("talking");
  robotSpeaking=false;
  setTimeout(()=>{if(window.m01MicEnabled)startListening();},500);
 };
-speechSynthesis.speak(voice);
+const useDeviceVoice=()=>{
+ const voice = new SpeechSynthesisUtterance(message);
+ voice.lang = "ar-EG";
+ const egyptianVoice=getM01EgyptianVoice();
+ if(egyptianVoice)voice.voice=egyptianVoice;
+ voice.rate = 0.9;
+ voice.onstart = ()=>robot.classList.add("talking");
+ voice.onend = voice.onerror = finishSpeaking;
+ speechSynthesis.speak(voice);
+};
+if(window.m01SpeakWithGradio){
+ robot.classList.add("talking");
+ window.m01SpeakWithGradio(message).then(finishSpeaking).catch(error=>{
+  console.warn("M-01 remote voice unavailable; using device voice.",error);
+  useDeviceVoice();
+ });
+}else{
+ useDeviceVoice();
+}
 }
 
 let lastRobotTap=0;
@@ -940,5 +952,37 @@ function endXO(message){
   say(message);
 }
 </script>
+
+<script type="module">
+import { Client } from "https://cdn.jsdelivr.net/npm/@gradio/client/dist/index.min.js";
+
+const M01_TTS_URL = "https://b7cce90e2f051f6b31.gradio.live";
+let m01TTSClient = null;
+
+function egyptianPronunciation(text){
+ const replacements = [
+  [/قلبي/g,"أَلبي"],[/قلبك/g,"أَلبك"],[/قلبه/g,"أَلبه"],
+  [/قلب/g,"أَلب"],[/قلم/g,"أَلَم"],[/قمر/g,"أَمَر"]
+ ];
+ let spoken = String(text || "");
+ for(const [pattern,replacement] of replacements) spoken = spoken.replace(pattern,replacement);
+ return spoken;
+}
+
+window.m01SpeakWithGradio = async function(message){
+ if(!m01TTSClient) m01TTSClient = await Client.connect(M01_TTS_URL);
+ const result = await m01TTSClient.predict("/make_audio",[egyptianPronunciation(message)]);
+ const audioInfo = result && result.data && result.data[0];
+ const audioUrl = typeof audioInfo === "string" ? audioInfo : audioInfo && audioInfo.url;
+ if(!audioUrl) throw new Error("خدمة الصوت لم ترجع رابط ملف صوتي");
+ const audio = new Audio(audioUrl);
+ await new Promise((resolve,reject)=>{
+  audio.onended = resolve;
+  audio.onerror = ()=>reject(new Error("تعذر تشغيل ملف الصوت"));
+  audio.play().catch(reject);
+ });
+};
+</script>
+
 </body>
 </html>
