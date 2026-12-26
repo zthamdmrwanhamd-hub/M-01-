@@ -85,7 +85,7 @@ video#rpsCamera{display:block;width:100%;max-height:300px;object-fit:contain;bac
 <div class="card">
 <h2>الطقس</h2>
 <div class="info">
-<div id="location">الموقع لم يتحدد بعد</div>
+<div id="location">لسه محددناش مكانك</div>
 <div id="weather">حالة الجو: --</div>
 <div id="temp">درجة الحرارة: --</div>
 <div id="feels">المحسوسة: --</div>
@@ -108,7 +108,7 @@ video#rpsCamera{display:block;width:100%;max-height:300px;object-fit:contain;bac
 
 <div class="card" id="offlineChat">
 <h2>دردشة M-01 بدون إنترنت</h2>
-<div id="offlineLog" style="text-align:right;min-height:90px;max-height:220px;overflow:auto;line-height:1.8;color:#d8eaff">أنا جاهز. اكتبلي رسالة ونتكلم بالمصري.</div>
+<div id="offlineLog" style="text-align:right;min-height:90px;max-height:220px;overflow:auto;line-height:1.8;color:#d8eaff">أنا جاهز، ابعتلي رسالة وندردش بالمصري.</div>
 <input id="offlineMessage" maxlength="300" placeholder="اكتب رسالتك هنا">
 <button id="offlineSend" type="button">إرسال</button>
 <div style="color:#9bcfff;font-size:14px">الردود المحلية تعمل بدون اتصال. الصوت والطقس والكاميرا قد يحتاجوا إنترنت أو دعمًا من الجهاز.</div>
@@ -118,12 +118,12 @@ video#rpsCamera{display:block;width:100%;max-height:300px;object-fit:contain;bac
 <h2>إعدادات M-01</h2>
 <input id="ownerName" maxlength="24" placeholder="اسمك اللي M-01 يناديك بيه">
 <button onclick="saveOwnerName()">حفظ الاسم</button>
-<div id="nameStatus" class="info">لسه ما حفظناش اسم</div>
+<div id="nameStatus" class="info">لسه ما حفظناش اسمك</div>
 <h2>المنبّه</h2>
 <input id="alarmTime" type="time">
 <button onclick="setM01Alarm()">ظبط المنبّه</button>
 <button onclick="cancelM01Alarm()">إلغاء المنبّه</button>
-<div id="alarmStatus" class="info">المنبّه مش متظبط</div>
+<div id="alarmStatus" class="info">المنبّه لسه مش متظبط</div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js"></script>
@@ -140,9 +140,9 @@ try{
 }catch(error){}
 function refreshPersonalSettings(){
  if($("ownerName")) $("ownerName").value=ownerName;
- if($("nameStatus")) $("nameStatus").textContent=ownerName?"هندهلك باسم: "+ownerName:"لسه ما حفظناش اسم";
+ if($("nameStatus")) $("nameStatus").textContent=ownerName?"هندهلك باسم: "+ownerName:"لسه ما حفظناش اسمك";
  if($("alarmTime")) $("alarmTime").value=m01AlarmTime;
- if($("alarmStatus")) $("alarmStatus").textContent=m01AlarmTime?"المنبّه متحدد على "+m01AlarmTime:"المنبّه مش متظبط";
+ if($("alarmStatus")) $("alarmStatus").textContent=m01AlarmTime?"المنبّه متحدد على "+m01AlarmTime:"المنبّه لسه مش متظبط";
 }
 function saveOwnerName(){
  const value=$("ownerName").value.trim().replace(/[<>]/g,"").slice(0,24);
@@ -155,7 +155,7 @@ function saveOwnerName(){
 function setM01Alarm(){
  const value=$("alarmTime").value;
  if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(value)){
-  $("alarmStatus").textContent="اختار وقت صحيح للمنبّه";return;
+  $("alarmStatus").textContent="اختار وقت مظبوط للمنبّه";return;
  }
  m01AlarmTime=value;m01AlarmLastDate="";
  try{localStorage.setItem("m01_alarm_time",value);}catch(error){}
@@ -243,7 +243,7 @@ function localOfflineReply(raw){
  if(/انا اسمي|اسمي/.test(q)){
   const name=String(raw).replace(/.*?(انا اسمي|اسمي)\s*/i,"").trim().replace(/[<>]/g,"").slice(0,24);
   if(name && normalizeLocalText(name)!==q){ownerName=name;$("ownerName").value=name;try{localStorage.setItem("m01_owner_name",name);}catch(error){}refreshPersonalSettings();return "تشرفت بيك يا "+name+"! هفتكر اسمك على الجهاز ده.";}
-  return ownerName?"اسمك "+ownerName+".":"قول: اسمي وبعدها اسمك.";
+  return ownerName?"اسمك "+ownerName+".":"قولّي: اسمي وبعدها اسمك.";
  }
  if(/انا مبسوط|انا فرحان/.test(q)){setM01Mood("happy",3000);return "يا سلام! فرحتني معاك!";}
  if(/انا زعلان|انا مضايق/.test(q)){setM01Mood("sad",3000);return "مالك بس؟ احكيلي، أنا سامعك.";}
@@ -332,16 +332,16 @@ $("sleepStatus").textContent =
 
 function weatherDescription(code){
 if(code===0)return "صافي";
-if([1,2,3].includes(code))return "غائم جزئياً أو كلياً";
-if([45,48].includes(code))return "ضباب";
-if([51,53,55,61,63,65,80,81,82].includes(code))return "ممطر";
-if([71,73,75,77,85,86].includes(code))return "ثلوج";
-if([95,96,99].includes(code))return "عواصف رعدية";
-return "حالة جوية متغيرة";
+if([1,2,3].includes(code))return "الدنيا فيها سحاب";
+if([45,48].includes(code))return "فيه شبورة";
+if([51,53,55,61,63,65,80,81,82].includes(code))return "فيه مطر";
+if([71,73,75,77,85,86].includes(code))return "فيه تلج";
+if([95,96,99].includes(code))return "فيه رعد وبرق";
+return "الجو متقلب";
 }
 
 async function loadWeather(lat,lon,place){
-$("status").textContent="جاري فحص الطقس...";
+$("status").textContent="بشوفلك الجو دلوقتي...";
 try{
 const url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code&timezone=auto`;
 const response=await fetch(url);
@@ -355,24 +355,24 @@ $("temp").textContent="درجة الحرارة: "+current.temperature_2m+"°";
 $("feels").textContent="المحسوسة: "+current.apparent_temperature+"°";
 $("humidity").textContent="الرطوبة: "+current.relative_humidity_2m+"%";
 $("wind").textContent="سرعة الرياح: "+current.wind_speed_10m+" كم/س";
-$("status").textContent="تم تحديث الطقس";
+$("status").textContent="الطقس اتحدّث";
 }catch(error){
-$("status").textContent="حصل خطأ في تحميل الطقس";
+$("status").textContent="معلش، معرفتش أجيب الطقس دلوقتي";
 }
 }
 
 function getLocation(){
 if(!navigator.geolocation){
-$("status").textContent="المتصفح لا يدعم تحديد الموقع";
+$("status").textContent="المتصفح ده مش بيدعم تحديد المكان";
 return;
 }
-$("status").textContent="في انتظار إذن الموقع...";
+$("status").textContent="مستني إذن تحديد المكان...";
 navigator.geolocation.getCurrentPosition(
 position=>{
 loadWeather(position.coords.latitude,position.coords.longitude,"موقعك الحالي");
 },
 ()=>{
-$("status").textContent="لم يتم تحديد الموقع. اكتب اسم المدينة.";
+$("status").textContent="مش قادر أحدد مكانك. اكتب اسم المدينة.";
 },
 {enableHighAccuracy:true,timeout:15000}
 );
@@ -381,10 +381,10 @@ $("status").textContent="لم يتم تحديد الموقع. اكتب اسم ا
 async function searchCity(){
 const city=$("cityInput").value.trim();
 if(!city){
-$("status").textContent="اكتب اسم المدينة أولاً";
+$("status").textContent="اكتب اسم المدينة الأول";
 return;
 }
-$("status").textContent="جاري البحث عن المدينة...";
+$("status").textContent="بدور على المدينة...";
 try{
 const url="https://geocoding-api.open-meteo.com/v1/search?name="+
 encodeURIComponent(city)+"&count=1&language=ar&format=json";
@@ -409,7 +409,7 @@ window.SpeechRecognition || window.webkitSpeechRecognition;
 
 if(!SpeechRecognition){
 $("voiceStatus").textContent=
-"التعرف على الصوت غير مدعوم في هذا المتصفح";
+"المتصفح ده مش بيدعم تشغيل المايك بالصوت";
 return;
 }
 
@@ -495,7 +495,7 @@ if(/الطقس|الجو|الحرارة|درجة الحرارة/.test(command)){
 const temp=$("temp").textContent;
 const weather=$("weather").textContent;
 if(temp.includes("--")){
-say("لسه ما جبتش بيانات الطقس. حدد موقعك الأول.");
+say("لسه مجبتش الطقس. حدّد مكانك الأول.");
 }else{
 say(weather+". "+temp);
 }
@@ -544,7 +544,7 @@ $("ownerName").value=ownerName;
 try{localStorage.setItem("m01_owner_name",ownerName);}catch(error){}
 say("تشرفت بيك يا "+ownerName+"! هفتكر اسمك على الجهاز ده.");
 }else{
-say(ownerName?"اسمك "+ownerName+".":"لسه معرفش اسمك. قول: اسمي وبعدها اسمك.");
+say(ownerName?"اسمك "+ownerName+".":"لسه معرفش اسمك. قولّي: اسمي وبعدها اسمك.");
 }
 return;
 }
@@ -599,7 +599,7 @@ return;
 }
 if(/يلا نلعب|تعالى نلعب|نلعب/.test(command)){
 showGames();
-say("قول اسم اللعبة اللي عايز تلعبها.");
+say("قولّي عايز تلعب إيه.");
 return;
 }
 if(/نكتة|قول نكتة/.test(command)){
@@ -616,14 +616,14 @@ say("بطل زغزغة… يا عم خلاص!");
 return;
 }
 
-say("ممكن توضحلي أكتر؟ أنا بفهم أوامر اللعب والوقت والطقس، وبحاول أفهم كلامك بالمصري."); 
+say("ممكن تقولها بطريقة تانية؟ أنا بفهم اللعب والوقت والطقس، ولسه بتعلم أفهم كلامك أكتر."); 
 
 };
 
 recognition.onerror=function(event){
 if(event.error==="not-allowed" || event.error==="service-not-allowed"){
  window.m01MicEnabled=false;
- $("voiceStatus").textContent="اسمح للمتصفح باستخدام المايك، وبعدها اضغط أي مكان في الشاشة.";
+ $("voiceStatus").textContent="اسمح للمتصفح إنه يستخدم المايك، وبعدها جرّب تاني.";
 }else if(event.error!=="no-speech" && event.error!=="aborted"){
  $("voiceStatus").textContent="في مشكلة في المايك. هحاول أشغله تاني.";
 }
@@ -814,7 +814,7 @@ function showXO(){
   game.innerHTML = `
     <h2>لعبة XO مع M-01</h2>
     <div id="xoBoard" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div>
-    <div id="xoStatus">إنت X وأنا O. قول رقم الخانة من 1 لـ 9، وأنا هختار مكاني.</div>
+    <div id="xoStatus">إنت X وأنا O. قولّي رقم الخانة من ١ لـ ٩، وأنا هختار مكاني.</div>
     <button onclick="showXO()">لعبة جديدة</button>
   `;
 
